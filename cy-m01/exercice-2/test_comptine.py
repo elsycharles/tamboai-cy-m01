@@ -1,3 +1,4 @@
+import math
 import random
 import unittest
 
@@ -70,3 +71,29 @@ class TestCleVoisine(unittest.TestCase):
             cle = hasard.randrange(2, CLE_MAXIMALE)
             lu = deproteger(proteger(ALPHABET, cle), cle + 1)
             self.assertLess(sum(a == b for a, b in zip(lu, ALPHABET)), 8)
+
+
+class TestPossibilites(unittest.TestCase):
+    # Avec 10 lettres, on peut essayer toutes les clés : de 1 à 2 520, aucun ordre de sortie ne revient deux fois.
+    def test_toutes_les_cles_avec_10_lettres(self):
+        self.assertEqual(math.lcm(*range(1, 11)), 2520)
+        self.assertEqual(len({compter(ALPHABET[:10], cle) for cle in range(1, 2521)}), 2520)
+
+    def test_cinquante_mille_cles_avec_26_lettres(self):
+        self.assertEqual(len({compter(ALPHABET, cle) for cle in range(2, 50_002)}), 50_000)
+
+
+class TestDifferenceAvecLeDecalage(unittest.TestCase):
+    # Un décalage de l'alphabet, c'est le même alphabet qui commence plus loin : BCD...ZA, CDE...AB, etc.
+    def test_aucun_decalage_avec_10_lettres(self):
+        cercle = ALPHABET[:10]
+        decalages = {cercle[pas:] + cercle[:pas] for pas in range(10)}
+        for cle in range(2, 2521):
+            self.assertNotIn(compter(cercle, cle), decalages)
+
+    # Pour décaler, chaque lettre devrait sortir juste après la précédente : la clé vaudrait 1, ou plus que le maximum.
+    def test_aucun_decalage_avec_26_lettres(self):
+        self.assertEqual(math.lcm(*range(1, 26)), CLE_MAXIMALE)
+        decalages = {ALPHABET[pas:] + ALPHABET[:pas] for pas in range(26)}
+        for cle in range(2, 20_000):
+            self.assertNotIn(compter(ALPHABET, cle), decalages)
