@@ -1,9 +1,22 @@
 import random
 import unittest
 
-from dominos import demelanger, deproteger, melanger, nouvelle_cle, pousser, proteger, relever, tourner, verifier_cle
+from dominos import (
+    TEMOINS, demelanger, deproteger, melanger, nouvelle_cle, pousser, proteger, relever, tourner, verifier_cle
+)
 
 CLE = bytes(range(1, 17))
+
+
+# Compte les bits différents entre deux suites d'octets de même longueur.
+def bits_differents(gauche, droite):
+    return sum(bin(a ^ b).count("1") for a, b in zip(gauche, droite))
+
+
+def inverser_un_bit(octets, rang):
+    octets = bytearray(octets)
+    octets[rang // 8] ^= 1 << rang % 8
+    return bytes(octets)
 
 
 class TestTourner(unittest.TestCase):
@@ -73,6 +86,20 @@ class TestAllerRetour(unittest.TestCase):
 
     def test_le_meme_message_ne_donne_jamais_le_meme_resultat(self):
         self.assertEqual(len({proteger(b"ok", CLE) for _ in range(1000)}), 1000)
+
+
+class TestEffetDomino(unittest.TestCase):
+    # Un seul bit change dans le message ou dans la clé : la moitié des bits du résultat change.
+    def test_un_bit_change_la_moitie_du_resultat(self):
+        hasard = random.Random(4)
+        for _ in range(8):
+            octets, cle = hasard.randbytes(16) + b"Rendez-vous a 18h30" + TEMOINS, hasard.randbytes(16)
+            reference, total = melanger(octets, cle), 8 * len(octets)
+            autres = [melanger(inverser_un_bit(octets, rang), cle) for rang in range(total)]
+            autres += [melanger(octets, inverser_un_bit(cle, rang)) for rang in range(128)]
+            parts = [bits_differents(reference, autre) / total for autre in autres]
+            self.assertGreater(min(parts), 0.30)
+            self.assertAlmostEqual(sum(parts) / len(parts), 0.50, delta=0.01)
 
 
 if __name__ == "__main__":
