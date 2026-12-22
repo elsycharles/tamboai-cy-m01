@@ -1,55 +1,74 @@
-# Exercice 3 : le damier glissant
+# Exercice 3 : les aiguillages
 
 **Tâche F1-19.** Inventer une méthode paramétrable qui marche sur l'ASCII étendu (256 caractères) et qui permet de gérer une quantité énorme de conversations.
 
 ## L'idée
 
-256 = 16 × 16 : je range les 256 caractères sur un damier de 16 lignes et 16 colonnes. Le code d'un caractère s'écrit avec deux chiffres hexadécimaux (0 à 9, puis A à F) : le premier donne la ligne, le second la colonne. `Ç` a le code C7, donc il est sur la ligne C, colonne 7.
+Chaque caractère est un train. Son code, de 0 à 255, s'écrit avec 8 chiffres binaires, et chaque chiffre est une consigne : 0 pour aller à gauche, 1 pour aller à droite. Le train passe 8 aiguillages et arrive dans l'une des 256 gares. Le numéro de cette gare est le caractère protégé.
 
-La clé dit de combien de cases glisse chaque ligne et chaque colonne. Pour protéger un caractère :
+La clé dit, pour chaque aiguillage, s'il est normal ou inversé. Un aiguillage inversé échange la gauche et la droite.
 
-1. j'avance d'autant de cases que sa position dans le message : 0 pour le premier caractère, 1 pour le deuxième, etc. ;
-2. je glisse le long de la ligne ;
-3. je glisse le long de la colonne où je suis arrivé.
+Voici un petit réseau de 3 aiguillages et 4 gares :
 
-Avec la clé `7C3A19E5B04D826F5E91D3A7604BF28C`, voici le premier caractère de « Ça va ? » :
+```
+                  départ
+                    |
+               1 : inversé
+              /           \
+      2 : normal         3 : inversé
+       /      \           /      \
+   gare 0   gare 1    gare 2   gare 3
+```
 
-| Étape | Case |
-|---|---|
-| `Ç`, en première position | C7 |
-| la ligne C glisse de 4 cases | CB |
-| la colonne B glisse de 2 cases | EB |
-
-Pour revenir, je fais les étapes à l'envers : la colonne, la ligne, puis la position.
+| Consignes du train | Chemin réel | Arrivée |
+|---|---|---|
+| gauche, gauche | droite, droite | gare 3 |
+| gauche, droite | droite, gauche | gare 2 |
+| droite, gauche | gauche, gauche | gare 0 |
+| droite, droite | gauche, droite | gare 1 |
 
 ## Pourquoi ça marche
 
-Glisser une ligne ou une colonne déplace les cases sans en perdre aucune : 256 cases arrivent sur 256 cases différentes. À chaque position, un caractère protégé revient donc à un seul caractère.
+Une seule voie mène à chaque gare. Pour déprotéger, je remonte cette voie de la gare au départ. À chaque aiguillage, je vois de quel côté le train est parti et si l'aiguillage était inversé, donc je retrouve la consigne.
 
-L'étape 1 cache les répétitions : la lettre A répétée 256 fois donne 256 résultats différents.
+Deux trains différents n'arrivent jamais dans la même gare : c'est la règle d'or.
+
+## Deux lettres identiques
+
+Chaque aiguillage bascule après le passage d'un train : s'il était normal, il devient inversé, et le contraire. La même lettre suit donc un autre chemin la fois suivante. Si j'envoie 256 fois la lettre A, elle visite les 256 gares, une fois chacune.
+
+Le récepteur bascule les mêmes aiguillages en remontant, donc les deux réseaux restent identiques.
 
 ## Combien de conversations ?
 
-La clé a 32 chiffres hexadécimaux, donc 16³² = 2¹²⁸ possibilités : environ 340 milliards de milliards de milliards de milliards. Deux clés différentes ne donnent jamais le même damier, car on peut relire la clé dans son damier. Un test le vérifie.
+Il y a 1 aiguillage sur la première ligne, puis 2, 4, 8, ... et 128 sur la dernière : 255 en tout. Chacun a 2 positions, ce qui donne **2²⁵⁵ clés**, un nombre de 77 chiffres. Chaque conversation reçoit sa propre clé, tirée au hasard.
 
-Chaque conversation reçoit sa propre clé, tirée au hasard. On peut aussi garder les 24 premiers chiffres secrets et utiliser les 8 derniers comme numéro de conversation.
+On peut aussi garder secrets les 56 derniers chiffres de la clé, et utiliser les 8 premiers comme numéro de conversation.
 
-## Pourquoi mélanger la clé avant de s'en servir ?
+## Pourquoi un train d'essai ?
 
-Dans ma première version, chaque chiffre faisait glisser une seule ligne ou une seule colonne. Avec un seul chiffre faux, 94 % du message restait lisible.
+Au début, une clé avec un seul aiguillage faux laissait lire 97 % du message. Avant le message, un train d'essai fait donc 2 000 voyages. Chaque fois, il repart avec le numéro de la gare où il vient d'arriver, plus le numéro du voyage.
 
-Maintenant, la clé fait d'abord 16 tours pendant lesquels chaque chiffre pousse le suivant. Avec un seul chiffre faux, il ne reste en moyenne que 0,4 % de caractères justes. Chaque tour en plus divise aussi par 16 le risque que deux conversations aient presque le même damier.
+Un seul aiguillage différent envoie ce train ailleurs, et tout le réseau change peu à peu. Avec une clé presque juste, il reste alors moins de 1 % de caractères justes en moyenne.
+
+- **Pourquoi 2 000 voyages ?** Les aiguillages de la dernière ligne sont les moins fréquentés : ils sont traversés 16 fois en moyenne.
+- **Pourquoi ajouter le numéro du voyage ?** Sans lui, le train tournait en rond avec certaines clés et ne mélangeait rien.
+- **Deux clés peuvent-elles donner le même réseau ?** Oui, mais au plus 256 clés, une par gare où le train d'essai peut finir. Il reste donc au moins 2²⁴⁷ réseaux différents.
+
+## La différence avec le décalage
+
+Un décalage, même à l'aide d'un mot-clé, ajoute le même nombre à tous les caractères d'une même position. Ici, rien n'avance : chaque caractère suit son propre chemin. Un test vérifie, sur 100 positions, que les 256 caractères ont plus de 100 écarts différents.
 
 ## Essayer
 
 ```
-$ python3 cy-m01/exercice-3/damier.py proteger 7C3A19E5B04D826F5E91D3A7604BF28C "Ça va ?"
-EB 13 3E 9B C6 11 DA
-$ python3 cy-m01/exercice-3/damier.py deproteger 7C3A19E5B04D826F5E91D3A7604BF28C "EB 13 3E 9B C6 11 DA"
+$ python3 cy-m01/exercice-3/aiguillages.py proteger 2BCDAF9B37822500A45538DDF20028C40D2C2980667CC8D5EF62CF0DD2242E89 "Ça va ?"
+DC 78 1C 9B 89 CB CE
+$ python3 cy-m01/exercice-3/aiguillages.py deproteger 2BCDAF9B37822500A45538DDF20028C40D2C2980667CC8D5EF62CF0DD2242E89 "DC 78 1C 9B 89 CB CE"
 Ça va ?
 ```
 
-`python3 cy-m01/exercice-3/damier.py nouvelle-cle` tire une nouvelle clé. Le message protégé s'affiche en hexadécimal, car beaucoup des 256 caractères sont invisibles à l'écran.
+`python3 cy-m01/exercice-3/aiguillages.py nouvelle-cle` tire une nouvelle clé. Le message protégé s'affiche en hexadécimal, car beaucoup des 256 caractères sont invisibles à l'écran.
 
 ## Tester
 
@@ -57,8 +76,10 @@ $ python3 cy-m01/exercice-3/damier.py deproteger 7C3A19E5B04D826F5E91D3A7604BF28
 python3 -m unittest discover -s cy-m01/exercice-3
 ```
 
+Un test essaie les 128 réseaux possibles avec 7 aiguillages.
+
 ## Limites
 
 - **L'ASCII étendu a 256 caractères.** J'utilise la table Latin-1, qui contient é, è, à et ç, mais pas œ, € ni les émojis : ils sont refusés. Les exercices 4 et 5 acceptent tous les textes.
-- **Un message connu trahit la clé.** Si l'attaquant possède un message et sa version protégée, il retrouve les glissements un par un.
+- **Un message connu trahit le réseau.** Chaque caractère connu montre la position de 8 aiguillages. Avec 200 caractères connus, j'ai pu lire 88 % de la suite.
 - **Le même message avec la même clé donne le même résultat.** L'exercice 5 corrige ce point.
