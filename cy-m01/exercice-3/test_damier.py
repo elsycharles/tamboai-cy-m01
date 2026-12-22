@@ -1,7 +1,13 @@
 import random
 import unittest
 
-from damier import glisser, lire_cle, melanger_cle, nouvelle_cle, revenir
+from damier import deproteger, glisser, lire_cle, melanger_cle, nouvelle_cle, proteger, revenir
+CLE = "7C3A19E5B04D826F5E91D3A7604BF28C"
+TOUS_LES_CARACTERES = "".join(chr(code) for code in range(256))
+
+
+def cle_au_hasard(hasard):
+    return "".join(hasard.choices("0123456789ABCDEF", k=32))
 
 
 # Défait le mélange de la clé en repartant de la fin.
@@ -56,6 +62,21 @@ class TestCle(unittest.TestCase):
     def test_refuse_la_cle_nulle(self):
         with self.assertRaisesRegex(ValueError, "ne protège rien"):
             lire_cle("0" * 32)
+
+
+class TestAllerRetour(unittest.TestCase):
+    def test_vrai_message(self):
+        message = "Ça va, Élodie ?\nRendez-vous à 18h30, 25 000 FC !"
+        self.assertEqual(deproteger(proteger(message, CLE), CLE), message)
+
+    def test_les_256_caracteres_avec_mille_cles(self):
+        hasard = random.Random(2)
+        for _ in range(1000):
+            cle = cle_au_hasard(hasard)
+            self.assertEqual(deproteger(proteger(TOUS_LES_CARACTERES, cle), cle), TOUS_LES_CARACTERES)
+
+    def test_texte_vide(self):
+        self.assertEqual(deproteger(proteger("", CLE), CLE), "")
 
 
 if __name__ == "__main__":

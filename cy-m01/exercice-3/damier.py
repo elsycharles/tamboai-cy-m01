@@ -4,6 +4,7 @@ import string
 COTE = 16
 CHIFFRES_DE_LA_CLE = 2 * COTE
 TOURS = 16
+NOMBRE_DE_CARACTERES = COTE * COTE
 
 
 # Fait glisser une case le long de sa ligne, puis le long de la colonne où elle arrive.
@@ -46,3 +47,17 @@ def lire_cle(cle):
         raise ValueError("cette clé ne fait rien glisser, elle ne protège rien")
     glissements = melanger_cle(chiffres)
     return glissements[:COTE], glissements[COTE:]
+
+
+# Avance d'une case de plus à chaque caractère, puis fait glisser : deux lettres identiques se séparent.
+def proteger(texte, cle):
+    lignes, colonnes = lire_cle(cle)
+    cases = ((ord(caractere) + position) % NOMBRE_DE_CARACTERES for position, caractere in enumerate(texte))
+    return "".join(chr(glisser(case, lignes, colonnes)) for case in cases)
+
+
+# Fait revenir chaque case, puis recule d'autant de cases que la position du caractère.
+def deproteger(protege, cle):
+    lignes, colonnes = lire_cle(cle)
+    cases = (revenir(ord(caractere), lignes, colonnes) for caractere in protege)
+    return "".join(chr((case - position) % NOMBRE_DE_CARACTERES) for position, case in enumerate(cases))
