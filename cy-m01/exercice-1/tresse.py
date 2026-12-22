@@ -1,5 +1,6 @@
 # Exercice 1 : la tresse. Chaque lettre prend la place de celle qui est en face dans l'alphabet tressé.
 ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+LETTRES = ALPHABET + ALPHABET.lower()
 
 
 # Coupe les lettres en deux moitiés, puis prend une lettre de chaque en commençant par la seconde moitié.
@@ -10,3 +11,10 @@ def tresser(lettres):
 
 
 TRESSE = tresser(ALPHABET)
+
+# Les tables de correspondance, pour les majuscules et les minuscules.
+ALLER = str.maketrans(LETTRES, TRESSE + TRESSE.lower())
+
+
+def proteger(texte):
+    return texte.translate(ALLER)
