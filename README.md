@@ -12,6 +12,7 @@ Chaque méthode corrige une limite de la précédente.
 |---|---|---|
 | F1-17 | [Exercice 1 : la tresse](cy-m01/exercice-1/README.md) | une autre règle que le décalage, sans clé |
 | F1-18 | [Exercice 2 : la comptine](cy-m01/exercice-2/README.md) | une clé, avec 26 milliards de possibilités |
+| F1-19 | [Exercice 3 : les aiguillages](cy-m01/exercice-3/README.md) | 256 caractères, et une clé différente pour chaque conversation |
 | F1-20 | [Exercice 4 : la fraction à étages](cy-m01/exercice-4/README.md) | une fonction sur les nombres, qui accepte tous les textes |
 | F1-21 | [Exercice 5 : les dominos](cy-m01/exercice-5/README.md) | n'importe quels octets, et les modifications sont détectées |
 
