@@ -1,7 +1,7 @@
 import random
 import unittest
 
-from damier import glisser, revenir
+from damier import glisser, lire_cle, nouvelle_cle, revenir
 
 
 class TestDamier(unittest.TestCase):
@@ -20,6 +20,26 @@ class TestDamier(unittest.TestCase):
             arrivees = [glisser(case, lignes, colonnes) for case in range(256)]
             self.assertEqual(len(set(arrivees)), 256)
             self.assertEqual([revenir(case, lignes, colonnes) for case in arrivees], list(range(256)))
+
+
+class TestCle(unittest.TestCase):
+    def test_lire_cle(self):
+        lignes, colonnes = lire_cle("0123456789abcdefFEDCBA9876543210")
+        self.assertEqual(lignes, list(range(16)))
+        self.assertEqual(colonnes, list(range(15, -1, -1)))
+
+    def test_nouvelle_cle_est_valide(self):
+        self.assertEqual(len(nouvelle_cle()), 32)
+        lire_cle(nouvelle_cle())
+
+    def test_refuse_une_cle_mal_ecrite(self):
+        for cle in ("", "7C3A", "G" * 32, "1" * 33, "３" * 32):
+            with self.subTest(cle=cle), self.assertRaisesRegex(ValueError, "32 chiffres"):
+                lire_cle(cle)
+
+    def test_refuse_la_cle_nulle(self):
+        with self.assertRaisesRegex(ValueError, "ne protège rien"):
+            lire_cle("0" * 32)
 
 
 if __name__ == "__main__":
