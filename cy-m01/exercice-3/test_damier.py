@@ -84,5 +84,18 @@ class TestAllerRetour(unittest.TestCase):
                 proteger(texte, CLE)
 
 
+class TestRegleDOr(unittest.TestCase):
+    # À chaque position, les 256 caractères donnent 256 résultats différents.
+    def test_aucune_collision(self):
+        for position in (0, 1, 15, 16, 255, 256, 1000):
+            debut = "A" * position
+            resultats = {proteger(debut + caractere, CLE)[-1] for caractere in TOUS_LES_CARACTERES}
+            self.assertEqual(len(resultats), 256)
+
+    # Le même caractère répété 256 fois ne donne jamais deux fois le même résultat.
+    def test_une_lettre_repetee_ne_se_voit_pas(self):
+        self.assertEqual(len(set(proteger("A" * 256, CLE))), 256)
+
+
 if __name__ == "__main__":
     unittest.main()
