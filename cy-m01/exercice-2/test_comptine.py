@@ -53,3 +53,20 @@ class TestAllerRetour(unittest.TestCase):
 
     def test_refuse_ce_qui_n_est_pas_une_lettre(self):
         self.assertRaises(ValueError, deproteger, "AIRKS !", 243)
+
+
+class TestRegleDOr(unittest.TestCase):
+    # Chaque lettre sort une seule fois du cercle : 52 lettres différentes donnent 52 résultats différents.
+    def test_aucune_collision(self):
+        for _ in range(1000):
+            self.assertEqual(len(set(proteger(LETTRES, nouvelle_cle()))), 52)
+
+
+class TestCleVoisine(unittest.TestCase):
+    # Se tromper de 1 sur la clé change presque toutes les lettres.
+    def test_une_cle_fausse_de_1_ne_lit_pas_le_message(self):
+        hasard = random.Random(3)
+        for _ in range(1000):
+            cle = hasard.randrange(2, CLE_MAXIMALE)
+            lu = deproteger(proteger(ALPHABET, cle), cle + 1)
+            self.assertLess(sum(a == b for a, b in zip(lu, ALPHABET)), 8)
