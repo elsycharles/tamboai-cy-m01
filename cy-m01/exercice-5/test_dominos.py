@@ -1,6 +1,9 @@
+import random
 import unittest
 
-from dominos import tourner
+from dominos import pousser, relever, tourner
+
+CLE = bytes(range(1, 17))
 
 
 class TestTourner(unittest.TestCase):
@@ -12,6 +15,28 @@ class TestTourner(unittest.TestCase):
         for octet in range(256):
             for crans in range(8):
                 self.assertEqual(tourner(tourner(octet, crans), 8 - crans), octet)
+
+
+class TestPassage(unittest.TestCase):
+    # L'exemple du README : un message de deux octets, avec la clé 1, 2, 3...
+    def test_exemple_a_la_main(self):
+        self.assertEqual(pousser(b"AA", CLE, 1), bytes([134, 19]))
+
+    def test_relever_defait_pousser(self):
+        hasard = random.Random(1)
+        for longueur in range(200):
+            octets, cle = hasard.randbytes(longueur), hasard.randbytes(16)
+            self.assertEqual(relever(pousser(octets, cle, 2), cle, 2), octets)
+
+    # À chaque place, les 256 octets possibles donnent 256 résultats différents.
+    def test_regle_d_or(self):
+        for debut in (b"", b"A", b"Bonjour"):
+            self.assertEqual(len({pousser(debut + bytes([octet]), CLE, 1)[-1] for octet in range(256)}), 256)
+
+    def test_un_octet_repete_ne_se_repete_pas(self):
+        protege = pousser(b"A" * 10_000, CLE, 1)
+        morceaux = {protege[debut:debut + 8] for debut in range(len(protege) - 7)}
+        self.assertEqual(len(morceaux), len(protege) - 7)
 
 
 if __name__ == "__main__":

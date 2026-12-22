@@ -1,6 +1,36 @@
 # Exercice 5 : les dominos. Chaque octet protégé pousse le suivant, et la clé change à chaque octet.
+TAILLE_CLE = 16
 
 
 # Fait tourner les 8 bits d'un octet vers la gauche : ceux qui sortent reviennent à droite.
 def tourner(octet, crans):
     return (octet << crans | octet >> (8 - crans)) & 0xFF
+
+
+# Chaque chiffre de la clé, une fois utilisé, pousse le suivant avec l'octet protégé.
+def avancer_cle(cle, place, protege):
+    suivante = (place + 1) % TAILLE_CLE
+    cle[suivante] = (cle[suivante] + cle[place] + protege) % 256
+
+
+# Un passage : ajouter la clé, combiner avec le voisin déjà protégé, tourner les bits.
+def pousser(octets, cle, passage):
+    cle, voisin, resultat = bytearray(cle), passage, bytearray()
+    for rang, octet in enumerate(octets):
+        place = rang % TAILLE_CLE
+        voisin = tourner((octet + cle[place]) % 256 ^ voisin, voisin % 8)
+        avancer_cle(cle, place, voisin)
+        resultat.append(voisin)
+    return bytes(resultat)
+
+
+# Le même passage défait : les trois opérations contraires, dans l'ordre contraire.
+def relever(octets, cle, passage):
+    cle, voisin, resultat = bytearray(cle), passage, bytearray()
+    for rang, protege in enumerate(octets):
+        place = rang % TAILLE_CLE
+        octet = tourner(protege, 8 - voisin % 8) ^ voisin
+        resultat.append((octet - cle[place]) % 256)
+        avancer_cle(cle, place, protege)
+        voisin = protege
+    return bytes(resultat)
