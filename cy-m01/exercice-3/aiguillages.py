@@ -38,3 +38,14 @@ def lire_cle(cle):
     if len(cle) != CHIFFRES_DE_LA_CLE or any(chiffre not in string.hexdigits for chiffre in cle) or cle[0] > "7":
         raise ValueError("la clé doit avoir 64 chiffres hexadécimaux et commencer par un chiffre de 0 à 7")
     return [int(chiffre) for chiffre in f"{int(cle, 16):0256b}"]
+
+
+# Le code du caractère donne les 8 consignes du train ; le numéro de la gare d'arrivée donne le caractère protégé.
+def proteger(texte, cle):
+    reseau = lire_cle(cle)
+    return "".join(chr(voyager(reseau, ord(caractere))) for caractere in texte)
+
+
+def deproteger(protege, cle):
+    reseau = lire_cle(cle)
+    return "".join(chr(remonter(reseau, ord(caractere))) for caractere in protege)

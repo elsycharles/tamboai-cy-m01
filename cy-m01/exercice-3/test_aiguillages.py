@@ -2,7 +2,10 @@ import itertools
 import random
 import unittest
 
-from aiguillages import lire_cle, nouvelle_cle, remonter, voyager
+from aiguillages import deproteger, lire_cle, nouvelle_cle, proteger, remonter, voyager
+
+CLE = "2BCDAF9B37822500A45538DDF20028C40D2C2980667CC8D5EF62CF0DD2242E89"
+TOUS_LES_CARACTERES = "".join(chr(code) for code in range(256))
 
 
 class TestVoyager(unittest.TestCase):
@@ -55,3 +58,17 @@ class TestCle(unittest.TestCase):
         for cle in ("", "2BCD", "G" * 64, "1" * 65, "8" + "0" * 63, "３" * 64):
             with self.subTest(cle=cle), self.assertRaisesRegex(ValueError, "64 chiffres"):
                 lire_cle(cle)
+
+
+class TestAllerRetour(unittest.TestCase):
+    def test_vrai_message(self):
+        message = "Ça va, Élodie ?\nRendez-vous à 18h30, 25 000 FC !"
+        self.assertEqual(deproteger(proteger(message, CLE), CLE), message)
+
+    def test_les_256_caracteres_avec_cinquante_cles(self):
+        for _ in range(50):
+            cle = nouvelle_cle()
+            self.assertEqual(deproteger(proteger(TOUS_LES_CARACTERES, cle), cle), TOUS_LES_CARACTERES)
+
+    def test_texte_vide(self):
+        self.assertEqual(deproteger(proteger("", CLE), CLE), "")
