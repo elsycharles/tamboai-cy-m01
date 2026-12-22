@@ -16,6 +16,14 @@ Chaque méthode corrige une limite de la précédente.
 | F1-20 | [Exercice 4 : la fraction à étages](cy-m01/exercice-4/README.md) | une fonction sur les nombres, qui accepte tous les textes |
 | F1-21 | [Exercice 5 : les dominos](cy-m01/exercice-5/README.md) | n'importe quels octets, et les modifications sont détectées |
 
+## Lancer les tests
+
+Il faut Python 3.9 ou une version plus récente, et rien d'autre à installer.
+
+```
+python3 lancer_tests.py
+```
+
 ## Organisation du dépôt
 
 - `cy-m01/exercice-N/` : le dossier demandé par l'énoncé pour chaque exercice, avec son code, ses tests et son explication.
