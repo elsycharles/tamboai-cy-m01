@@ -3,6 +3,7 @@ import secrets
 import string
 COTE = 16
 CHIFFRES_DE_LA_CLE = 2 * COTE
+TOURS = 16
 
 
 # Fait glisser une case le long de sa ligne, puis le long de la colonne où elle arrive.
@@ -26,11 +27,22 @@ def nouvelle_cle():
     return secrets.token_hex(COTE).upper()
 
 
-# Lit la clé : 16 glissements pour les lignes, puis 16 pour les colonnes.
+# Mélange la clé pendant 16 tours : chaque chiffre n pousse le suivant de 1 + 2 + ... + n.
+def melanger_cle(chiffres):
+    chiffres = list(chiffres)
+    for rang in range(TOURS * CHIFFRES_DE_LA_CLE):
+        place = rang % CHIFFRES_DE_LA_CLE
+        precedent = chiffres[place - 1]
+        chiffres[place] = (chiffres[place] + precedent * (precedent + 1) // 2) % COTE
+    return chiffres
+
+
+# Lit la clé et la mélange : 16 glissements pour les lignes, puis 16 pour les colonnes.
 def lire_cle(cle):
     if len(cle) != CHIFFRES_DE_LA_CLE or any(chiffre not in string.hexdigits for chiffre in cle):
         raise ValueError(f"la clé doit avoir {CHIFFRES_DE_LA_CLE} chiffres hexadécimaux (0 à 9, A à F)")
     chiffres = [int(chiffre, 16) for chiffre in cle]
     if not any(chiffres):
         raise ValueError("cette clé ne fait rien glisser, elle ne protège rien")
-    return chiffres[:COTE], chiffres[COTE:]
+    glissements = melanger_cle(chiffres)
+    return glissements[:COTE], glissements[COTE:]

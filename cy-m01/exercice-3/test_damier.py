@@ -1,7 +1,16 @@
 import random
 import unittest
 
-from damier import glisser, lire_cle, nouvelle_cle, revenir
+from damier import glisser, lire_cle, melanger_cle, nouvelle_cle, revenir
+
+
+# Défait le mélange de la clé en repartant de la fin.
+def demelanger_cle(chiffres):
+    chiffres = list(chiffres)
+    for rang in reversed(range(16 * 32)):
+        precedent = chiffres[rang % 32 - 1]
+        chiffres[rang % 32] = (chiffres[rang % 32] - precedent * (precedent + 1) // 2) % 16
+    return chiffres
 
 
 class TestDamier(unittest.TestCase):
@@ -23,10 +32,17 @@ class TestDamier(unittest.TestCase):
 
 
 class TestCle(unittest.TestCase):
+    # Le mélange peut se défaire, donc deux clés différentes restent différentes.
+    def test_le_melange_de_la_cle_se_defait(self):
+        hasard = random.Random(5)
+        for _ in range(200):
+            chiffres = hasard.choices(range(16), k=32)
+            self.assertEqual(demelanger_cle(melanger_cle(chiffres)), chiffres)
+
     def test_lire_cle(self):
         lignes, colonnes = lire_cle("0123456789abcdefFEDCBA9876543210")
-        self.assertEqual(lignes, list(range(16)))
-        self.assertEqual(colonnes, list(range(15, -1, -1)))
+        self.assertEqual(lignes + colonnes, melanger_cle([*range(16), *range(15, -1, -1)]))
+        self.assertEqual((len(lignes), len(colonnes)), (16, 16))
 
     def test_nouvelle_cle_est_valide(self):
         self.assertEqual(len(nouvelle_cle()), 32)
