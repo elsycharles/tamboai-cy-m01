@@ -1,4 +1,6 @@
 # Exercice 1 : la tresse. Chaque lettre prend la place de celle qui est en face dans l'alphabet tressé.
+import sys
+
 ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
 LETTRES = ALPHABET + ALPHABET.lower()
 
@@ -32,3 +34,18 @@ def proteger(texte):
 def deproteger(texte):
     verifier(texte)
     return texte.translate(RETOUR)
+
+
+# Exemple : python3 tresse.py proteger BADGE
+def main(arguments):
+    actions = {"proteger": proteger, "deproteger": deproteger}
+    if len(arguments) != 2 or arguments[0] not in actions:
+        sys.exit("Usage : python3 tresse.py proteger|deproteger TEXTE")
+    try:
+        print(actions[arguments[0]](arguments[1]))
+    except ValueError as erreur:
+        sys.exit(f"Erreur : {erreur}")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

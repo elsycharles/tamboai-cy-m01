@@ -1,7 +1,9 @@
+import contextlib
+import io
 import random
 import unittest
 
-from tresse import ALPHABET, LETTRES, TRESSE, deproteger, proteger, tresser
+from tresse import ALPHABET, LETTRES, TRESSE, deproteger, main, proteger, tresser
 
 
 class TestTresse(unittest.TestCase):
@@ -61,6 +63,23 @@ class TestRegleDOr(unittest.TestCase):
     def test_ce_n_est_pas_un_decalage(self):
         ecarts = {(TRESSE.index(lettre) - rang) % 26 for rang, lettre in enumerate(ALPHABET)}
         self.assertEqual(ecarts, set(range(1, 26)))
+
+
+class TestLigneDeCommande(unittest.TestCase):
+    def lancer(self, *arguments):
+        sortie = io.StringIO()
+        with contextlib.redirect_stdout(sortie):
+            main(list(arguments))
+        return sortie.getvalue().strip()
+
+    def test_proteger_puis_deproteger(self):
+        self.assertEqual(self.lancer("proteger", "BADGE"), "ANBQP")
+        self.assertEqual(self.lancer("deproteger", "ANBQP"), "BADGE")
+
+    def test_erreurs_sans_trace_python(self):
+        for arguments in ([], ["proteger"], ["autre", "BADGE"], ["proteger", "A B"]):
+            with self.subTest(arguments=arguments):
+                self.assertRaises(SystemExit, main, arguments)
 
 
 if __name__ == "__main__":
