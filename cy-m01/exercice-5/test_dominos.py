@@ -102,5 +102,37 @@ class TestEffetDomino(unittest.TestCase):
             self.assertAlmostEqual(sum(parts) / len(parts), 0.50, delta=0.01)
 
 
+class TestModification(unittest.TestCase):
+    # Un seul octet abîmé en route, et presque tout le message devient faux à l'arrivée.
+    def test_un_octet_abime_rend_tout_le_message_illisible(self):
+        hasard = random.Random(6)
+        for _ in range(500):
+            octets, cle = hasard.randbytes(100), hasard.randbytes(16)
+            protege = bytearray(melanger(octets, cle))
+            protege[hasard.randrange(100)] ^= hasard.randrange(1, 256)
+            faux = sum(a != b for a, b in zip(demelanger(bytes(protege), cle), octets))
+            self.assertGreaterEqual(faux, 90)
+
+    def test_un_octet_change_en_route_est_detecte(self):
+        hasard = random.Random(5)
+        for _ in range(2000):
+            cle = hasard.randbytes(16)
+            protege = bytearray(melanger(hasard.randbytes(16 + hasard.randrange(60)) + TEMOINS, cle))
+            protege[hasard.randrange(len(protege))] ^= hasard.randrange(1, 256)
+            with self.assertRaisesRegex(ValueError, "message modifié"):
+                deproteger(bytes(protege), cle)
+
+    def test_un_message_coupe_est_detecte(self):
+        protege = proteger(b"Rendez-vous a 18h30", CLE)
+        for longueur in range(len(protege)):
+            with self.subTest(longueur=longueur):
+                self.assertRaises(ValueError, deproteger, protege[:longueur], CLE)
+
+    def test_une_mauvaise_cle_est_detectee(self):
+        protege = proteger(b"Rendez-vous a 18h30", CLE)
+        for rang in range(128):
+            self.assertRaises(ValueError, deproteger, protege, inverser_un_bit(CLE, rang))
+
+
 if __name__ == "__main__":
     unittest.main()
