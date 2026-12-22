@@ -6,9 +6,12 @@ Exercices du module CY-M01 (cybersécurité) de TAMBOai Foundation, Team Kinshas
 
 ## Les exercices
 
+Chaque méthode corrige une limite de la précédente.
+
 | Tâche | Méthode | Ce qu'elle apporte |
 |---|---|---|
 | F1-17 | [Exercice 1 : la tresse](cy-m01/exercice-1/README.md) | une autre règle que le décalage, sans clé |
+| F1-18 | [Exercice 2 : le paquet de cartes](cy-m01/exercice-2/README.md) | une clé, avec 456 976 possibilités dès 4 lettres |
 
 ## Organisation du dépôt
 
