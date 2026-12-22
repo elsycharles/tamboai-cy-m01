@@ -1,7 +1,7 @@
 import random
 import unittest
 
-from fraction import P, en_nombres, en_texte, f, inverse
+from fraction import P, en_nombres, en_texte, f, inverse, nouvelle_cle, verifier_cle
 
 
 class TestInverse(unittest.TestCase):
@@ -50,6 +50,29 @@ class TestTexteEnNombres(unittest.TestCase):
 
     def test_les_nombres_restent_plus_petits_que_p(self):
         self.assertLess(max(en_nombres("\x7f" * 15)), P)
+
+
+class TestCle(unittest.TestCase):
+    def test_nouvelle_cle_est_valide(self):
+        for _ in range(1000):
+            verifier_cle(nouvelle_cle())
+
+    def test_refuse_une_cle_hors_limites(self):
+        for cle in ((-1, 8), (P, 8), (5, 0), (5, P // 2 + 1), (5, -8)):
+            with self.subTest(cle=cle), self.assertRaisesRegex(ValueError, "d doit être entre"):
+                verifier_cle(cle)
+
+    # Sans a, les deux étages s'annulent : il ne reste qu'un décalage de 2d.
+    def test_a_nul_ne_serait_qu_un_decalage(self):
+        self.assertEqual({(f(x, 5, 0, 29) - x) % 29 for x in range(29)}, {10})
+
+    # (d, a) et (d + 2/a, -a) donnent les mêmes résultats, sauf pour 3 nombres au plus : on garde une seule moitié.
+    def test_les_grands_a_font_double_emploi(self):
+        for d in range(29):
+            for a in range(1, 15):
+                jumelle = (d + 2 * inverse(a, 29), -a)
+                differences = sum(f(x, d, a, 29) != f(x, *jumelle, 29) for x in range(29))
+                self.assertLessEqual(differences, 3)
 
 
 if __name__ == "__main__":

@@ -1,4 +1,5 @@
 # Exercice 4 : la fraction à étages f(x) = d + 1 / (a + 1 / (d + x)), calculée modulo un grand nombre premier.
+import secrets
 # Un nombre premier : tout nombre de 1 à P - 1 a alors un inverse, et un seul.
 P = 2**127 - 1
 OCTETS_PAR_NOMBRE = 15
@@ -32,3 +33,16 @@ def en_texte(nombres):
             raise ValueError("ce nombre ne correspond à aucun texte")
         octets += groupe[1:]
     return octets.decode("utf-8")
+
+
+# Tire au hasard les deux paramètres d et a.
+def nouvelle_cle():
+    return secrets.randbelow(P), 1 + secrets.randbelow(P // 2)
+
+
+# a commence à 1, car sans a il ne reste qu'un décalage, et s'arrête à P / 2, car ensuite les résultats reviennent.
+def verifier_cle(cle):
+    d, a = cle
+    if not 0 <= d < P or not 1 <= a <= P // 2:
+        raise ValueError("d doit être entre 0 et P - 1, et a entre 1 et P / 2")
+    return d, a
