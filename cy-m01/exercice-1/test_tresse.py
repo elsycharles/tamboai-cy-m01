@@ -1,6 +1,7 @@
+import random
 import unittest
 
-from tresse import TRESSE, proteger, tresser
+from tresse import LETTRES, TRESSE, deproteger, proteger, tresser
 
 
 class TestTresse(unittest.TestCase):
@@ -18,6 +19,21 @@ class TestProteger(unittest.TestCase):
 
     def test_garde_les_majuscules_et_les_minuscules(self):
         self.assertEqual(proteger("Bonjour"), "Augeuxi")
+
+
+class TestAllerRetour(unittest.TestCase):
+    def test_chaque_lettre(self):
+        for lettre in LETTRES:
+            self.assertEqual(deproteger(proteger(lettre)), lettre)
+
+    def test_mille_textes_au_hasard(self):
+        hasard = random.Random(1)
+        for _ in range(1000):
+            texte = "".join(hasard.choices(LETTRES, k=hasard.randrange(200)))
+            self.assertEqual(deproteger(proteger(texte)), texte)
+
+    def test_texte_vide(self):
+        self.assertEqual(deproteger(proteger("")), "")
 
 
 if __name__ == "__main__":

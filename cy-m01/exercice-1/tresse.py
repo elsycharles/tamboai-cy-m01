@@ -14,7 +14,12 @@ TRESSE = tresser(ALPHABET)
 
 # Les tables de correspondance, pour les majuscules et les minuscules.
 ALLER = str.maketrans(LETTRES, TRESSE + TRESSE.lower())
+RETOUR = str.maketrans(TRESSE + TRESSE.lower(), LETTRES)
 
 
 def proteger(texte):
     return texte.translate(ALLER)
+
+
+def deproteger(texte):
+    return texte.translate(RETOUR)
