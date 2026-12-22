@@ -1,7 +1,9 @@
+import contextlib
+import io
 import random
 import unittest
 
-from paquet import ALPHABET, LETTRES, couper, deproteger, melanger, preparer, proteger, tresser
+from paquet import ALPHABET, LETTRES, couper, deproteger, main, melanger, preparer, proteger, tresser
 
 
 class TestPaquet(unittest.TestCase):
@@ -89,6 +91,23 @@ class TestNombreDePossibilites(unittest.TestCase):
             vus.update(paquets)
         self.assertEqual(len(vus), 26 + 26**2 + 26**3 + 26**4)
         self.assertNotIn(ALPHABET, vus)
+
+
+class TestLigneDeCommande(unittest.TestCase):
+    def lancer(self, *arguments):
+        sortie = io.StringIO()
+        with contextlib.redirect_stdout(sortie):
+            main(list(arguments))
+        return sortie.getvalue().strip()
+
+    def test_proteger_puis_deproteger(self):
+        self.assertEqual(self.lancer("proteger", "MBOTE", "BADGE"), "EKPVT")
+        self.assertEqual(self.lancer("deproteger", "MBOTE", "EKPVT"), "BADGE")
+
+    def test_erreurs_sans_trace_python(self):
+        for arguments in ([], ["proteger", "BADGE"], ["autre", "MBOTE", "BADGE"], ["proteger", "ABC", "BADGE"]):
+            with self.subTest(arguments=arguments):
+                self.assertRaises(SystemExit, main, arguments)
 
 
 if __name__ == "__main__":

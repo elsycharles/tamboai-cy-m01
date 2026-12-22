@@ -1,4 +1,6 @@
 # Exercice 2 : le paquet de cartes. Un mot-clé dit où couper le paquet de 26 lettres avant chaque mélange.
+import sys
+
 ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
 LETTRES = ALPHABET + ALPHABET.lower()
 LONGUEUR_MINIMALE = 4
@@ -54,3 +56,19 @@ def deproteger(texte, cle):
     paquet = preparer(cle)
     verifier(texte)
     return texte.translate(str.maketrans(paquet + paquet.lower(), LETTRES))
+
+
+# Exemple : python3 paquet.py proteger MBOTE BADGE
+def main(arguments):
+    actions = {"proteger": proteger, "deproteger": deproteger}
+    if len(arguments) != 3 or arguments[0] not in actions:
+        sys.exit("Usage : python3 paquet.py proteger|deproteger CLE TEXTE")
+    action, cle, texte = arguments
+    try:
+        print(actions[action](texte, cle))
+    except ValueError as erreur:
+        sys.exit(f"Erreur : {erreur}")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])
