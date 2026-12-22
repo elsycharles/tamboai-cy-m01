@@ -1,7 +1,7 @@
 import random
 import unittest
 
-from tresse import LETTRES, TRESSE, deproteger, proteger, tresser
+from tresse import ALPHABET, LETTRES, TRESSE, deproteger, proteger, tresser
 
 
 class TestTresse(unittest.TestCase):
@@ -46,6 +46,21 @@ class TestRefus(unittest.TestCase):
     def test_l_erreur_donne_le_caractere_et_sa_position(self):
         with self.assertRaisesRegex(ValueError, r"« 1 » \(position 3\)"):
             proteger("AB1")
+
+
+class TestRegleDOr(unittest.TestCase):
+    # 52 lettres différentes donnent 52 résultats différents : jamais deux lettres sur le même X.
+    def test_aucune_collision(self):
+        self.assertEqual(len({proteger(lettre) for lettre in LETTRES}), 52)
+
+    def test_aucune_lettre_ne_reste_en_place(self):
+        for lettre in LETTRES:
+            self.assertNotEqual(proteger(lettre), lettre)
+
+    # Un décalage utilise un seul écart pour toutes les lettres ; la tresse utilise les 25 à la fois.
+    def test_ce_n_est_pas_un_decalage(self):
+        ecarts = {(TRESSE.index(lettre) - rang) % 26 for rang, lettre in enumerate(ALPHABET)}
+        self.assertEqual(ecarts, set(range(1, 26)))
 
 
 if __name__ == "__main__":
