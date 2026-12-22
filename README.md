@@ -11,10 +11,22 @@ Chaque méthode corrige une limite de la précédente.
 | Tâche | Méthode | Ce qu'elle apporte |
 |---|---|---|
 | F1-17 | [Exercice 1 : la tresse](cy-m01/exercice-1/README.md) | une autre règle que le décalage, sans clé |
-| F1-18 | [Exercice 2 : le paquet de cartes](cy-m01/exercice-2/README.md) | une clé, avec 456 976 possibilités dès 4 lettres |
-| F1-19 | [Exercice 3 : le damier glissant](cy-m01/exercice-3/README.md) | 256 caractères, et une clé différente pour chaque conversation |
+| F1-18 | [Exercice 2 : la comptine](cy-m01/exercice-2/README.md) | une clé, avec 26 milliards de possibilités |
+| F1-19 | [Exercice 3 : les aiguillages](cy-m01/exercice-3/README.md) | 256 caractères, et une clé différente pour chaque conversation |
 | F1-20 | [Exercice 4 : la fraction à étages](cy-m01/exercice-4/README.md) | une fonction sur les nombres, qui accepte tous les textes |
 | F1-21 | [Exercice 5 : les dominos](cy-m01/exercice-5/README.md) | n'importe quels octets, et les modifications sont détectées |
+
+## Différences avec les méthodes du cours
+
+En cours, on a vu l'encodage A = 01, B = 02, puis le décalage : d'un rang, de plusieurs rangs, ou à l'aide d'un mot-clé. Les 5 méthodes fonctionnent autrement :
+
+| Méthode | Ce qui change |
+|---|---|
+| La tresse | Un décalage avance toutes les lettres du même nombre de rangs. La tresse utilise les 25 écarts possibles en même temps. |
+| La comptine | La clé ne fait pas avancer les lettres, elle décide de leur ordre de sortie. Aucune clé ne redonne un décalage. |
+| Les aiguillages | Aucun caractère n'avance : chacun suit un chemin, et ce chemin change après chaque caractère. |
+| La fraction à étages | La fonction utilise l'inverse 1/x, et un nombre contient 15 octets au lieu d'une seule lettre. |
+| Les dominos | Ajouter la clé n'est qu'une opération sur trois. Chaque octet pousse le suivant, donc le résultat dépend de tout le message. |
 
 ## Lancer les tests
 

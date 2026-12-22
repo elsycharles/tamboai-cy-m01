@@ -33,7 +33,7 @@ Ajouter un nombre peut se défaire. Prendre l'inverse aussi : l'inverse de l'inv
 
 ## Du texte aux nombres
 
-Le texte devient des octets (UTF-8, donc tous les caractères sont acceptés), rangés par groupes de 15. Chaque groupe forme un grand nombre. J'ajoute un 1 devant pour ne pas perdre les zéros du début, comme le 0 ajouté en cours devant les chiffres de 1 à 9.
+Le texte devient des octets (UTF-8, donc tous les caractères sont acceptés), rangés par groupes de 15. Chaque groupe forme un grand nombre. J'ajoute un 1 devant pour ne pas perdre les zéros du début. En cours, chaque lettre devenait deux chiffres (A = 01) ; ici, 15 octets deviennent un seul nombre.
 
 `d` avance de 1 à chaque nombre : deux morceaux de texte identiques donnent deux résultats différents.
 
