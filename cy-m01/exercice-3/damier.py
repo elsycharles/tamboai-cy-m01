@@ -1,6 +1,8 @@
 # Exercice 3 : le damier glissant. Les 256 caractères sont rangés sur un damier de 16 lignes et 16 colonnes.
 import secrets
 import string
+import sys
+
 COTE = 16
 CHIFFRES_DE_LA_CLE = 2 * COTE
 TOURS = 16
@@ -70,3 +72,34 @@ def deproteger(protege, cle):
     verifier(protege)
     cases = (revenir(ord(caractere), lignes, colonnes) for caractere in protege)
     return "".join(chr((case - position) % NOMBRE_DE_CARACTERES) for position, case in enumerate(cases))
+
+
+# Écrit le texte protégé en hexadécimal, car beaucoup des 256 caractères sont invisibles à l'écran.
+def en_hexadecimal(protege):
+    return protege.encode("latin-1").hex(" ").upper()
+
+
+def depuis_hexadecimal(texte):
+    try:
+        return bytes.fromhex(texte).decode("latin-1")
+    except ValueError:
+        raise ValueError("le message protégé doit être écrit en hexadécimal, comme 3F A0 1B") from None
+
+
+# Exemple : python3 damier.py nouvelle-cle, puis python3 damier.py proteger CLE "Ça va ?"
+def main(arguments):
+    try:
+        if arguments == ["nouvelle-cle"]:
+            print(nouvelle_cle())
+        elif len(arguments) == 3 and arguments[0] == "proteger":
+            print(en_hexadecimal(proteger(arguments[2], arguments[1])))
+        elif len(arguments) == 3 and arguments[0] == "deproteger":
+            print(deproteger(depuis_hexadecimal(arguments[2]), arguments[1]))
+        else:
+            sys.exit("Usage : python3 damier.py nouvelle-cle | proteger CLE TEXTE | deproteger CLE HEXADECIMAL")
+    except ValueError as erreur:
+        sys.exit(f"Erreur : {erreur}")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])
