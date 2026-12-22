@@ -1,5 +1,7 @@
 # Exercice 2 : le paquet de cartes. Un mot-clé dit où couper le paquet de 26 lettres avant chaque mélange.
 ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+LETTRES = ALPHABET + ALPHABET.lower()
+LONGUEUR_MINIMALE = 4
 
 
 # Prend les premières cartes du paquet et les remet dessous.
@@ -19,4 +21,22 @@ def melanger(cle):
     for lettre in cle.upper():
         rang = ALPHABET.index(lettre) + 1
         paquet = tresser(couper(paquet, rang))
+    return paquet
+
+
+# Refuse ce qui n'est pas une lettre : ce caractère resterait lisible dans le message protégé.
+def verifier(texte):
+    for position, caractere in enumerate(texte, start=1):
+        if caractere not in LETTRES:
+            raise ValueError(f"« {caractere} » (position {position}) n'est pas une lettre de A à Z")
+
+
+# Donne le paquet mélangé, ou refuse la clé si elle est trop courte ou si elle ne mélange rien.
+def preparer(cle):
+    verifier(cle)
+    if len(cle) < LONGUEUR_MINIMALE:
+        raise ValueError(f"la clé doit avoir au moins {LONGUEUR_MINIMALE} lettres")
+    paquet = melanger(cle)
+    if paquet == ALPHABET:
+        raise ValueError("cette clé remet le paquet dans l'ordre de départ, elle ne protège rien")
     return paquet
