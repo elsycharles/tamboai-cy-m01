@@ -49,9 +49,17 @@ def lire_cle(cle):
     return glissements[:COTE], glissements[COTE:]
 
 
+# Refuse un caractère qui n'a pas de case sur le damier, comme € ou un émoji.
+def verifier(texte):
+    for position, caractere in enumerate(texte, start=1):
+        if ord(caractere) >= NOMBRE_DE_CARACTERES:
+            raise ValueError(f"« {caractere} » (position {position}) ne fait pas partie des 256 caractères")
+
+
 # Avance d'une case de plus à chaque caractère, puis fait glisser : deux lettres identiques se séparent.
 def proteger(texte, cle):
     lignes, colonnes = lire_cle(cle)
+    verifier(texte)
     cases = ((ord(caractere) + position) % NOMBRE_DE_CARACTERES for position, caractere in enumerate(texte))
     return "".join(chr(glisser(case, lignes, colonnes)) for case in cases)
 
@@ -59,5 +67,6 @@ def proteger(texte, cle):
 # Fait revenir chaque case, puis recule d'autant de cases que la position du caractère.
 def deproteger(protege, cle):
     lignes, colonnes = lire_cle(cle)
+    verifier(protege)
     cases = (revenir(ord(caractere), lignes, colonnes) for caractere in protege)
     return "".join(chr((case - position) % NOMBRE_DE_CARACTERES) for position, case in enumerate(cases))

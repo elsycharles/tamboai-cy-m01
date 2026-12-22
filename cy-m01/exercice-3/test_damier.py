@@ -78,6 +78,11 @@ class TestAllerRetour(unittest.TestCase):
     def test_texte_vide(self):
         self.assertEqual(deproteger(proteger("", CLE), CLE), "")
 
+    def test_refuse_un_caractere_hors_des_256(self):
+        for texte in ("10 €", "cœur", "Salut 👋"):
+            with self.subTest(texte=texte), self.assertRaisesRegex(ValueError, "256 caractères"):
+                proteger(texte, CLE)
+
 
 if __name__ == "__main__":
     unittest.main()
