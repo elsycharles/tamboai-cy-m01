@@ -1,7 +1,7 @@
 import random
 import unittest
 
-from dominos import demelanger, melanger, pousser, relever, tourner
+from dominos import demelanger, melanger, nouvelle_cle, pousser, relever, tourner, verifier_cle
 
 CLE = bytes(range(1, 17))
 
@@ -45,6 +45,17 @@ class TestAllersRetours(unittest.TestCase):
         for longueur in range(200):
             octets, cle = hasard.randbytes(longueur), hasard.randbytes(16)
             self.assertEqual(demelanger(melanger(octets, cle), cle), octets)
+
+
+class TestCle(unittest.TestCase):
+    def test_nouvelle_cle_est_valide(self):
+        verifier_cle(nouvelle_cle())
+        self.assertNotEqual(nouvelle_cle(), nouvelle_cle())
+
+    def test_refuse_une_cle_de_mauvaise_longueur(self):
+        for cle in (b"", b"court", bytes(17)):
+            with self.subTest(cle=cle), self.assertRaisesRegex(ValueError, "16 octets"):
+                verifier_cle(cle)
 
 
 if __name__ == "__main__":

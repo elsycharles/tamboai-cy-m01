@@ -1,4 +1,5 @@
 # Exercice 5 : les dominos. Chaque octet protégé pousse le suivant, et la clé change à chaque octet.
+import secrets
 TAILLE_CLE = 16
 PASSAGES = 4
 
@@ -48,3 +49,13 @@ def demelanger(octets, cle):
     for passage in range(PASSAGES, 0, -1):
         octets = relever(octets[::-1], cle, passage)
     return octets
+
+
+# Tire au hasard une clé de 16 octets.
+def nouvelle_cle():
+    return secrets.token_bytes(TAILLE_CLE)
+
+
+def verifier_cle(cle):
+    if len(cle) != TAILLE_CLE:
+        raise ValueError(f"la clé doit avoir {TAILLE_CLE} octets")
