@@ -1,6 +1,7 @@
+import random
 import unittest
 
-from fraction import P, f, inverse
+from fraction import P, en_nombres, en_texte, f, inverse
 
 
 class TestInverse(unittest.TestCase):
@@ -30,6 +31,25 @@ class TestFonction(unittest.TestCase):
     def test_la_meme_fonction_fait_le_retour(self):
         for x in (0, 1, P // 3, P - 5, P - 1):
             self.assertEqual(f(f(x, 5, 8), -5, -8), x)
+
+
+class TestTexteEnNombres(unittest.TestCase):
+    def test_un_texte_court_donne_un_seul_nombre(self):
+        self.assertEqual(en_nombres("B"), [256 + 66])
+
+    def test_toutes_les_longueurs(self):
+        hasard = random.Random(1)
+        for longueur in range(100):
+            texte = "".join(hasard.choices("aé€👋\n 1", k=longueur))
+            self.assertEqual(en_texte(en_nombres(texte)), texte)
+
+    # Sans le 1 ajouté devant, ces deux textes donneraient le même nombre.
+    def test_les_zeros_du_debut_ne_se_perdent_pas(self):
+        self.assertNotEqual(en_nombres("\x00A"), en_nombres("A"))
+        self.assertEqual(en_texte(en_nombres("\x00A")), "\x00A")
+
+    def test_les_nombres_restent_plus_petits_que_p(self):
+        self.assertLess(max(en_nombres("\x7f" * 15)), P)
 
 
 if __name__ == "__main__":
