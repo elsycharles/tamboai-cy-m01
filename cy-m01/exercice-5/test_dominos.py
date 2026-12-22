@@ -1,8 +1,10 @@
+import contextlib
+import io
 import random
 import unittest
 
 from dominos import (
-    TEMOINS, demelanger, deproteger, melanger, nouvelle_cle, pousser, proteger, relever, tourner, verifier_cle
+    TEMOINS, demelanger, deproteger, main, melanger, nouvelle_cle, pousser, proteger, relever, tourner, verifier_cle
 )
 
 CLE = bytes(range(1, 17))
@@ -132,6 +134,28 @@ class TestModification(unittest.TestCase):
         protege = proteger(b"Rendez-vous a 18h30", CLE)
         for rang in range(128):
             self.assertRaises(ValueError, deproteger, protege, inverser_un_bit(CLE, rang))
+
+
+class TestLigneDeCommande(unittest.TestCase):
+    def lancer(self, *arguments):
+        sortie = io.StringIO()
+        with contextlib.redirect_stdout(sortie):
+            main(list(arguments))
+        return sortie.getvalue().rstrip("\n")
+
+    def test_proteger_puis_deproteger(self):
+        cle = self.lancer("nouvelle-cle")
+        protege = self.lancer("proteger", cle, "- Salut Paul 👋")
+        self.assertEqual(self.lancer("deproteger", cle, protege), "- Salut Paul 👋")
+
+    def test_erreurs_sans_trace_python(self):
+        cle = CLE.hex()
+        erreurs = (
+            [], ["proteger", cle], ["proteger", "abcd", "A"], ["proteger", "xyz", "A"], ["deproteger", cle, "00"],
+        )
+        for arguments in erreurs:
+            with self.subTest(arguments=arguments):
+                self.assertRaises(SystemExit, main, arguments)
 
 
 if __name__ == "__main__":

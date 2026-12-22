@@ -1,5 +1,7 @@
 # Exercice 5 : les dominos. Chaque octet protégé pousse le suivant, et la clé change à chaque octet.
 import secrets
+import sys
+
 TAILLE_CLE = 16
 PASSAGES = 4
 TAILLE_HASARD = 16
@@ -76,3 +78,29 @@ def deproteger(protege, cle):
     if len(octets) < TAILLE_HASARD + len(TEMOINS) or not octets.endswith(TEMOINS):
         raise ValueError("clé incorrecte ou message modifié")
     return octets[TAILLE_HASARD:-len(TEMOINS)]
+
+
+def depuis_hexadecimal(texte):
+    try:
+        return bytes.fromhex(texte)
+    except ValueError:
+        raise ValueError(f"« {texte} » n'est pas écrit en hexadécimal, comme 3FA01B") from None
+
+
+# Exemple : python3 dominos.py nouvelle-cle, puis python3 dominos.py proteger CLE "Salut Paul 👋"
+def main(arguments):
+    try:
+        if arguments == ["nouvelle-cle"]:
+            print(nouvelle_cle().hex())
+        elif len(arguments) == 3 and arguments[0] == "proteger":
+            print(proteger(arguments[2].encode("utf-8"), depuis_hexadecimal(arguments[1])).hex())
+        elif len(arguments) == 3 and arguments[0] == "deproteger":
+            print(deproteger(depuis_hexadecimal(arguments[2]), depuis_hexadecimal(arguments[1])).decode("utf-8"))
+        else:
+            sys.exit("Usage : python3 dominos.py nouvelle-cle | proteger CLE TEXTE | deproteger CLE HEXADECIMAL")
+    except ValueError as erreur:
+        sys.exit(f"Erreur : {erreur}")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])
