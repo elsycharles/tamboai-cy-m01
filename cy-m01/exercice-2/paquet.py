@@ -40,3 +40,17 @@ def preparer(cle):
     if paquet == ALPHABET:
         raise ValueError("cette clé remet le paquet dans l'ordre de départ, elle ne protège rien")
     return paquet
+
+
+# Remplace chaque lettre de l'alphabet par la carte qui est à la même place dans le paquet mélangé.
+def proteger(texte, cle):
+    paquet = preparer(cle)
+    verifier(texte)
+    return texte.translate(str.maketrans(LETTRES, paquet + paquet.lower()))
+
+
+# Fait le remplacement dans l'autre sens, avec le même paquet.
+def deproteger(texte, cle):
+    paquet = preparer(cle)
+    verifier(texte)
+    return texte.translate(str.maketrans(paquet + paquet.lower(), LETTRES))
