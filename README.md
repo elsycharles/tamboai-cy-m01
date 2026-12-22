@@ -4,6 +4,12 @@ Exercices du module CY-M01 (cybersécurité) de TAMBOai Foundation, Team Kinshas
 
 > Ces méthodes servent à apprendre. Elles ne doivent pas protéger de vraies données.
 
+## Les exercices
+
+| Tâche | Méthode | Ce qu'elle apporte |
+|---|---|---|
+| F1-17 | [Exercice 1 : la tresse](cy-m01/exercice-1/README.md) | une autre règle que le décalage, sans clé |
+
 ## Organisation du dépôt
 
 - `cy-m01/exercice-N/` : le dossier demandé par l'énoncé pour chaque exercice, avec son code, ses tests et son explication.
