@@ -1,6 +1,7 @@
+import random
 import unittest
 
-from comptine import ALPHABET, CLE_MAXIMALE, compter, nouvelle_cle, preparer, proteger
+from comptine import ALPHABET, CLE_MAXIMALE, LETTRES, compter, deproteger, nouvelle_cle, preparer, proteger
 
 
 class TestCompter(unittest.TestCase):
@@ -40,3 +41,15 @@ class TestProteger(unittest.TestCase):
         for texte in ("DEUX MOTS", "ÉTÉ", "A1"):
             with self.subTest(texte=texte):
                 self.assertRaises(ValueError, proteger, texte, 243)
+
+
+class TestAllerRetour(unittest.TestCase):
+    def test_mille_textes_et_mille_cles_au_hasard(self):
+        hasard = random.Random(2)
+        for _ in range(1000):
+            cle = nouvelle_cle()
+            texte = "".join(hasard.choices(LETTRES, k=hasard.randrange(200)))
+            self.assertEqual(deproteger(proteger(texte, cle), cle), texte)
+
+    def test_refuse_ce_qui_n_est_pas_une_lettre(self):
+        self.assertRaises(ValueError, deproteger, "AIRKS !", 243)

@@ -41,3 +41,10 @@ def proteger(texte, cle):
     sorties = preparer(cle)
     verifier(texte)
     return texte.translate(str.maketrans(LETTRES, sorties + sorties.lower()))
+
+
+# Refait la même comptine, puis fait le remplacement dans l'autre sens.
+def deproteger(texte, cle):
+    sorties = preparer(cle)
+    verifier(texte)
+    return texte.translate(str.maketrans(sorties + sorties.lower(), LETTRES))
