@@ -1,6 +1,6 @@
 import unittest
 
-from comptine import ALPHABET, CLE_MAXIMALE, compter, nouvelle_cle, preparer
+from comptine import ALPHABET, CLE_MAXIMALE, compter, nouvelle_cle, preparer, proteger
 
 
 class TestCompter(unittest.TestCase):
@@ -29,3 +29,14 @@ class TestCle(unittest.TestCase):
         for cle in (-5, 0, 1, CLE_MAXIMALE + 1):
             with self.subTest(cle=cle), self.assertRaisesRegex(ValueError, "entre 2 et 26771144400"):
                 preparer(cle)
+
+
+class TestProteger(unittest.TestCase):
+    def test_exemples_du_readme(self):
+        self.assertEqual(proteger("BADGE", 243), "AIRKS")
+        self.assertEqual(proteger("Bonjour", 243), "Alewlyq")
+
+    def test_refuse_ce_qui_n_est_pas_une_lettre(self):
+        for texte in ("DEUX MOTS", "ÉTÉ", "A1"):
+            with self.subTest(texte=texte):
+                self.assertRaises(ValueError, proteger, texte, 243)

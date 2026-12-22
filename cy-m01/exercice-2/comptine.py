@@ -3,6 +3,7 @@ import math
 import secrets
 
 ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+LETTRES = ALPHABET + ALPHABET.lower()
 # Le plus petit nombre divisible par 1, 2, 3, ... 26 : au-delà, les mêmes ordres de sortie reviennent.
 CLE_MAXIMALE = math.lcm(*range(1, 27))
 
@@ -26,3 +27,17 @@ def preparer(cle):
     if not 2 <= cle <= CLE_MAXIMALE:
         raise ValueError(f"la clé doit être entre 2 et {CLE_MAXIMALE}")
     return compter(ALPHABET, cle)
+
+
+# Refuse ce qui n'est pas une lettre : ce caractère resterait lisible dans le message protégé.
+def verifier(texte):
+    for position, caractere in enumerate(texte, start=1):
+        if caractere not in LETTRES:
+            raise ValueError(f"« {caractere} » (position {position}) n'est pas une lettre de A à Z")
+
+
+# Remplace A par la première lettre sortie, B par la deuxième, et ainsi de suite.
+def proteger(texte, cle):
+    sorties = preparer(cle)
+    verifier(texte)
+    return texte.translate(str.maketrans(LETTRES, sorties + sorties.lower()))
