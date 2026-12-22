@@ -1,8 +1,9 @@
 import itertools
 import random
 import unittest
+from collections import Counter
 
-from aiguillages import deproteger, lire_cle, nouvelle_cle, proteger, remonter, voyager
+from aiguillages import deproteger, lire_cle, melanger, nouvelle_cle, preparer, proteger, remonter, voyager
 
 CLE = "2BCDAF9B37822500A45538DDF20028C40D2C2980667CC8D5EF62CF0DD2242E89"
 TOUS_LES_CARACTERES = "".join(chr(code) for code in range(256))
@@ -77,3 +78,28 @@ class TestAllerRetour(unittest.TestCase):
         for texte in ("10 €", "cœur", "Salut 👋"):
             with self.subTest(texte=texte), self.assertRaisesRegex(ValueError, "256 caractères"):
                 proteger(texte, CLE)
+
+
+class TestTrainDEssai(unittest.TestCase):
+    # Sans le train d'essai, 97 % du message resterait lisible avec un seul aiguillage faux.
+    def test_un_seul_aiguillage_faux_rend_le_message_illisible(self):
+        protege, justes = proteger(TOUS_LES_CARACTERES, CLE), []
+        for aiguillage in range(0, 255, 3):
+            lu = deproteger(protege, f"{int(CLE, 16) ^ 1 << aiguillage:064X}")
+            justes.append(sum(a == b for a, b in zip(lu, TOUS_LES_CARACTERES)) / 256)
+        self.assertLess(sum(justes) / len(justes), 0.03)
+        self.assertLess(max(justes), 0.30)
+
+    # Sans le numéro du voyage, le train tournerait en rond avec cette clé, où tous les aiguillages sont inversés.
+    def test_le_train_ne_tourne_pas_en_rond(self):
+        reseau = preparer("7" + "F" * 63)
+        self.assertLess(abs(sum(reseau) - 128), 40)
+
+    # Avec 7 aiguillages, on essaie les 128 clés : au plus 8, une par gare, finissent avec le même réseau.
+    def test_peu_de_cles_donnent_le_meme_reseau(self):
+        reseaux = Counter()
+        for positions in itertools.product((0, 1), repeat=7):
+            reseau = [0, *positions]
+            melanger(reseau)
+            reseaux[tuple(reseau)] += 1
+        self.assertLessEqual(max(reseaux.values()), 8)

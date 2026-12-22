@@ -3,6 +3,8 @@ import secrets
 import string
 
 CHIFFRES_DE_LA_CLE = 64
+# Assez de voyages pour passer par tous les aiguillages, même les moins fréquentés.
+VOYAGES_D_ESSAI = 2000
 NOMBRE_DE_GARES = 256
 
 
@@ -41,6 +43,20 @@ def lire_cle(cle):
     return [int(chiffre) for chiffre in f"{int(cle, 16):0256b}"]
 
 
+# Fait rouler un train d'essai qui repart avec le numéro de sa gare d'arrivée, plus le numéro du voyage.
+def melanger(reseau):
+    gare = 0
+    for voyage in range(VOYAGES_D_ESSAI):
+        gare = voyager(reseau, gare + voyage)
+
+
+# Prépare le réseau de la conversation : l'envoyeur et le récepteur obtiennent le même.
+def preparer(cle):
+    reseau = lire_cle(cle)
+    melanger(reseau)
+    return reseau
+
+
 # Refuse un caractère qui n'a pas de gare, comme € ou un émoji.
 def verifier(texte):
     for position, caractere in enumerate(texte, start=1):
@@ -51,11 +67,11 @@ def verifier(texte):
 # Le code du caractère donne les 8 consignes du train ; le numéro de la gare d'arrivée donne le caractère protégé.
 def proteger(texte, cle):
     verifier(texte)
-    reseau = lire_cle(cle)
+    reseau = preparer(cle)
     return "".join(chr(voyager(reseau, ord(caractere))) for caractere in texte)
 
 
 def deproteger(protege, cle):
     verifier(protege)
-    reseau = lire_cle(cle)
+    reseau = preparer(cle)
     return "".join(chr(remonter(reseau, ord(caractere))) for caractere in protege)
