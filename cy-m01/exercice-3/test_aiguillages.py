@@ -127,3 +127,19 @@ class TestDifferenceAvecLeDecalage(unittest.TestCase):
             ecarts = {(voyager(list(reseau), code) - code) % 256 for code in range(256)}
             self.assertGreater(len(ecarts), 100)
             voyager(reseau, position)
+
+
+class TestConversations(unittest.TestCase):
+    # Le même message dans 100 conversations donne 100 résultats différents, tous lisibles avec leur clé.
+    def test_cent_conversations(self):
+        message = "Rendez-vous à 18h30"
+        cles = [nouvelle_cle() for _ in range(100)]
+        proteges = [proteger(message, cle) for cle in cles]
+        self.assertEqual(len(set(proteges)), 100)
+        for protege, cle in zip(proteges, cles):
+            self.assertEqual(deproteger(protege, cle), message)
+
+    # Les 8 premiers chiffres peuvent être le numéro de la conversation, et les 56 autres rester secrets.
+    def test_conversations_numerotees(self):
+        proteges = {proteger("Rendez-vous à 18h30", f"{numero:08X}" + CLE[8:]) for numero in range(100)}
+        self.assertEqual(len(proteges), 100)
