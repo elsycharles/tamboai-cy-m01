@@ -1,6 +1,6 @@
 import unittest
 
-from fraction import P, inverse
+from fraction import P, f, inverse
 
 
 class TestInverse(unittest.TestCase):
@@ -18,6 +18,18 @@ class TestInverse(unittest.TestCase):
         for _ in range(125):
             s = (s * s - 2) % P
         self.assertEqual(s, 0)
+
+
+class TestFonction(unittest.TestCase):
+    # L'exemple du README, modulo 29 : 2 -> 7 -> 25 -> 4 -> 22 -> 27, puis le même chemin à l'envers.
+    def test_exemple_a_la_main(self):
+        self.assertEqual([2 + 5, inverse(7, 29), (8 + 25) % 29, inverse(4, 29), 5 + 22], [7, 25, 4, 22, 27])
+        self.assertEqual(f(2, 5, 8, 29), 27)
+        self.assertEqual(f(27, -5, -8, 29), 2)
+
+    def test_la_meme_fonction_fait_le_retour(self):
+        for x in (0, 1, P // 3, P - 5, P - 1):
+            self.assertEqual(f(f(x, 5, 8), -5, -8), x)
 
 
 if __name__ == "__main__":

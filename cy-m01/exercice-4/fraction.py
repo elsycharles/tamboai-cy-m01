@@ -7,3 +7,9 @@ P = 2**127 - 1
 def inverse(x, p=P):
     x %= p
     return pow(x, -1, p) if x else 0
+
+
+# Protège un nombre ; avec -d et -a, la même fonction fait le chemin du retour.
+def f(x, d, a, p=P):
+    etage_du_bas = inverse(d + x, p)
+    return (d + inverse(a + etage_du_bas, p)) % p
