@@ -1,4 +1,8 @@
 # Exercice 3 : les aiguillages. Chaque caractère est un train qui passe 8 aiguillages et arrive dans une gare.
+import secrets
+import string
+
+CHIFFRES_DE_LA_CLE = 64
 
 
 # Envoie un train du départ à une gare : l'aiguillage n mène à la place 2n (à gauche) ou 2n + 1 (à droite).
@@ -22,3 +26,15 @@ def remonter(reseau, gare):
         consignes = 2 * consignes + (sens ^ reseau[place])
         reseau[place] ^= 1
     return consignes
+
+
+# Tire au hasard la position des 255 aiguillages : une nouvelle clé pour chaque conversation.
+def nouvelle_cle():
+    return f"{secrets.randbits(255):064X}"
+
+
+# Écrit la clé en binaire : le chiffre n dit si l'aiguillage n est normal (0) ou inversé (1).
+def lire_cle(cle):
+    if len(cle) != CHIFFRES_DE_LA_CLE or any(chiffre not in string.hexdigits for chiffre in cle) or cle[0] > "7":
+        raise ValueError("la clé doit avoir 64 chiffres hexadécimaux et commencer par un chiffre de 0 à 7")
+    return [int(chiffre) for chiffre in f"{int(cle, 16):0256b}"]

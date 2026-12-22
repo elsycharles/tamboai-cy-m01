@@ -2,7 +2,7 @@ import itertools
 import random
 import unittest
 
-from aiguillages import remonter, voyager
+from aiguillages import lire_cle, nouvelle_cle, remonter, voyager
 
 
 class TestVoyager(unittest.TestCase):
@@ -40,3 +40,18 @@ class TestRemonter(unittest.TestCase):
             consignes = hasard.randrange(256)
             self.assertEqual(remonter(reception, voyager(envoi, consignes)), consignes)
             self.assertEqual(reception, envoi)
+
+
+class TestCle(unittest.TestCase):
+    def test_nouvelle_cle_est_valide(self):
+        for _ in range(1000):
+            self.assertEqual(len(lire_cle(nouvelle_cle())), 256)
+
+    # Le chiffre 5 s'écrit 0101 en binaire : les aiguillages 1 et 3 sont inversés, et tous les autres sont normaux.
+    def test_lire_cle(self):
+        self.assertEqual(lire_cle("5" + "0" * 63), [0, 1, 0, 1] + [0] * 252)
+
+    def test_refuse_une_cle_mal_ecrite(self):
+        for cle in ("", "2BCD", "G" * 64, "1" * 65, "8" + "0" * 63, "３" * 64):
+            with self.subTest(cle=cle), self.assertRaisesRegex(ValueError, "64 chiffres"):
+                lire_cle(cle)
