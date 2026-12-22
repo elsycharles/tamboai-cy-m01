@@ -1,7 +1,7 @@
 import random
 import unittest
 
-from paquet import LETTRES, couper, deproteger, melanger, preparer, proteger, tresser
+from paquet import ALPHABET, LETTRES, couper, deproteger, melanger, preparer, proteger, tresser
 
 
 class TestPaquet(unittest.TestCase):
@@ -59,6 +59,36 @@ class TestAllerRetour(unittest.TestCase):
             with self.subTest(texte=texte):
                 self.assertRaises(ValueError, proteger, texte, "MBOTE")
                 self.assertRaises(ValueError, deproteger, texte, "MBOTE")
+
+
+class TestRegleDOr(unittest.TestCase):
+    # 52 lettres différentes donnent 52 résultats différents, quelle que soit la clé.
+    def test_aucune_collision(self):
+        hasard = random.Random(3)
+        for _ in range(1000):
+            cle = "".join(hasard.choices(ALPHABET, k=8))
+            self.assertEqual(len(set(proteger(LETTRES, cle))), 52)
+
+
+class TestCleVoisine(unittest.TestCase):
+    # Une seule lettre changée dans la clé, et les 26 lettres de l'alphabet donnent un autre résultat.
+    def test_une_lettre_de_la_cle_change_tout(self):
+        reference = melanger("MBOTE")
+        for place in range(5):
+            for lettre in ALPHABET.replace("MBOTE"[place], ""):
+                voisine = melanger("MBOTE"[:place] + lettre + "MBOTE"[place + 1:])
+                self.assertFalse(any(a == b for a, b in zip(reference, voisine)))
+
+
+class TestNombreDePossibilites(unittest.TestCase):
+    # Essaie tous les mots de 1 à 4 lettres : 475 254 mots donnent 475 254 alphabets différents.
+    def test_deux_cles_ne_donnent_jamais_le_meme_alphabet(self):
+        vus, paquets = set(), [ALPHABET]
+        for _ in range(4):
+            paquets = [tresser(couper(paquet, rang)) for paquet in paquets for rang in range(1, 27)]
+            vus.update(paquets)
+        self.assertEqual(len(vus), 26 + 26**2 + 26**3 + 26**4)
+        self.assertNotIn(ALPHABET, vus)
 
 
 if __name__ == "__main__":
