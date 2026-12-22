@@ -97,5 +97,44 @@ class TestRegleDOr(unittest.TestCase):
         self.assertEqual(len(set(proteger("A" * 256, CLE))), 256)
 
 
+class TestConversations(unittest.TestCase):
+    # On relit la clé entière dans son damier, donc deux clés différentes ne donnent jamais le même damier.
+    def test_chaque_cle_a_son_propre_damier(self):
+        hasard = random.Random(3)
+        for _ in range(500):
+            cle = cle_au_hasard(hasard)
+            lignes, colonnes = lire_cle(cle)
+            relus = [None] * 32
+            for case in range(256):
+                depart, arrivee = divmod(case, 16), divmod(glisser(case, lignes, colonnes), 16)
+                relus[depart[0]] = (arrivee[1] - depart[1]) % 16
+                relus[16 + arrivee[1]] = (arrivee[0] - depart[0]) % 16
+            self.assertEqual("".join(f"{chiffre:X}" for chiffre in demelanger_cle(relus)), cle)
+
+    # Le même message dans 2 000 conversations donne 2 000 résultats différents, tous lisibles avec leur clé.
+    def test_deux_mille_conversations(self):
+        message = "Rendez-vous à 18h30"
+        cles = [nouvelle_cle() for _ in range(2000)]
+        proteges = [proteger(message, cle) for cle in cles]
+        self.assertEqual(len(set(cles)), 2000)
+        self.assertEqual(len(set(proteges)), 2000)
+        for protege, cle in zip(proteges, cles):
+            self.assertEqual(deproteger(protege, cle), message)
+
+    # Sans le mélange de la clé, 94 % du message resterait lisible avec un seul chiffre faux.
+    def test_un_seul_chiffre_faux_rend_le_message_illisible(self):
+        protege = proteger(TOUS_LES_CARACTERES, CLE)
+        for place in range(32):
+            for chiffre in "0123456789ABCDEF".replace(CLE[place], ""):
+                lu = deproteger(protege, CLE[:place] + chiffre + CLE[place + 1:])
+                justes = sum(a == b for a, b in zip(lu, TOUS_LES_CARACTERES))
+                self.assertLess(justes / 256, 0.10)
+
+    # Les 8 derniers chiffres peuvent être le numéro de la conversation : chaque numéro a son damier.
+    def test_conversations_numerotees(self):
+        proteges = {proteger("Rendez-vous à 18h30", CLE[:24] + f"{numero:08X}") for numero in range(1000)}
+        self.assertEqual(len(proteges), 1000)
+
+
 if __name__ == "__main__":
     unittest.main()
