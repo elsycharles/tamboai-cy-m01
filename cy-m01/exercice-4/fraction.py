@@ -1,5 +1,7 @@
 # Exercice 4 : la fraction à étages f(x) = d + 1 / (a + 1 / (d + x)), calculée modulo un grand nombre premier.
 import secrets
+import sys
+
 # Un nombre premier : tout nombre de 1 à P - 1 a alors un inverse, et un seul.
 P = 2**127 - 1
 OCTETS_PAR_NOMBRE = 15
@@ -62,3 +64,37 @@ def proteger(texte, cle):
 def deproteger(nombres, cle):
     d, a = verifier_cle(cle)
     return en_texte(f(y, -(d + rang), -a) for rang, y in enumerate(nombres))
+
+
+# Lit des nombres écrits dans un texte, avec le séparateur donné.
+def lire_nombres(texte, separateur=None):
+    try:
+        return [int(nombre) for nombre in texte.split(separateur)]
+    except ValueError:
+        raise ValueError(f"« {texte} » n'est pas une suite de nombres") from None
+
+
+def lire_cle(texte):
+    cle = lire_nombres(texte, ",")
+    if len(cle) != 2:
+        raise ValueError("la clé doit avoir deux nombres séparés par une virgule : d,a")
+    return cle
+
+
+# Exemple : python3 fraction.py proteger 5,8 "Bonjour"
+def main(arguments):
+    try:
+        if arguments == ["nouvelle-cle"]:
+            print(*nouvelle_cle(), sep=",")
+        elif len(arguments) == 3 and arguments[0] == "proteger":
+            print(*proteger(arguments[2], lire_cle(arguments[1])))
+        elif len(arguments) == 3 and arguments[0] == "deproteger":
+            print(deproteger(lire_nombres(arguments[2]), lire_cle(arguments[1])))
+        else:
+            sys.exit('Usage : python3 fraction.py nouvelle-cle | proteger d,a TEXTE | deproteger d,a "NOMBRES"')
+    except ValueError as erreur:
+        sys.exit(f"Erreur : {erreur}")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

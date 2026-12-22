@@ -1,7 +1,9 @@
+import contextlib
+import io
 import random
 import unittest
 
-from fraction import P, deproteger, en_nombres, en_texte, f, inverse, nouvelle_cle, proteger, verifier_cle
+from fraction import P, deproteger, en_nombres, en_texte, f, inverse, main, nouvelle_cle, proteger, verifier_cle
 
 CLE = (5, 8)
 
@@ -123,6 +125,30 @@ class TestRegleDOr(unittest.TestCase):
         resultats = [f(x, *CLE) for x in range(1000)]
         ecarts = {(suivant - precedent) % P for precedent, suivant in zip(resultats, resultats[1:])}
         self.assertEqual(len(ecarts), 999)
+
+
+class TestLigneDeCommande(unittest.TestCase):
+    def lancer(self, *arguments):
+        sortie = io.StringIO()
+        with contextlib.redirect_stdout(sortie):
+            main(list(arguments))
+        return sortie.getvalue().rstrip("\n")
+
+    def test_proteger_puis_deproteger(self):
+        cle = self.lancer("nouvelle-cle")
+        proteges = self.lancer("proteger", cle, "- Ça va, Élodie ? 👋")
+        self.assertEqual(self.lancer("deproteger", cle, proteges), "- Ça va, Élodie ? 👋")
+
+    def test_exemple_du_readme(self):
+        self.assertEqual(self.lancer("proteger", "5,8", "Bonjour"), "102342120815907627979079649092829916534")
+
+    def test_erreurs_sans_trace_python(self):
+        erreurs = (
+            [], ["proteger", "5,8"], ["proteger", "5", "A"], ["proteger", "5,0", "A"], ["deproteger", "5,8", "x"],
+        )
+        for arguments in erreurs:
+            with self.subTest(arguments=arguments):
+                self.assertRaises(SystemExit, main, arguments)
 
 
 if __name__ == "__main__":
