@@ -1,8 +1,10 @@
+import contextlib
+import io
 import math
 import random
 import unittest
 
-from comptine import ALPHABET, CLE_MAXIMALE, LETTRES, compter, deproteger, nouvelle_cle, preparer, proteger
+from comptine import ALPHABET, CLE_MAXIMALE, LETTRES, compter, deproteger, main, nouvelle_cle, preparer, proteger
 
 
 class TestCompter(unittest.TestCase):
@@ -97,3 +99,29 @@ class TestDifferenceAvecLeDecalage(unittest.TestCase):
         decalages = {ALPHABET[pas:] + ALPHABET[:pas] for pas in range(26)}
         for cle in range(2, 20_000):
             self.assertNotIn(compter(ALPHABET, cle), decalages)
+
+
+class TestLigneDeCommande(unittest.TestCase):
+    def lancer(self, *arguments):
+        sortie = io.StringIO()
+        with contextlib.redirect_stdout(sortie):
+            main(list(arguments))
+        return sortie.getvalue().strip()
+
+    def test_proteger_puis_deproteger(self):
+        cle = self.lancer("nouvelle-cle")
+        self.assertEqual(self.lancer("deproteger", cle, self.lancer("proteger", cle, "Bonjour")), "Bonjour")
+
+    def test_exemple_du_readme(self):
+        self.assertEqual(self.lancer("proteger", "243", "BADGE"), "AIRKS")
+        self.assertEqual(self.lancer("deproteger", "243", "AIRKS"), "BADGE")
+
+    def test_erreurs_sans_trace_python(self):
+        erreurs = ([], ["proteger", "243"], ["autre", "243", "A"], ["proteger", "mot", "A"], ["proteger", "1", "A"])
+        for arguments in erreurs:
+            with self.subTest(arguments=arguments):
+                self.assertRaises(SystemExit, main, arguments)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,6 +1,7 @@
 # Exercice 2 : la comptine. Les 26 lettres forment un cercle, et la clé dit jusqu'à combien on compte.
 import math
 import secrets
+import sys
 
 ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
 LETTRES = ALPHABET + ALPHABET.lower()
@@ -48,3 +49,28 @@ def deproteger(texte, cle):
     sorties = preparer(cle)
     verifier(texte)
     return texte.translate(str.maketrans(sorties + sorties.lower(), LETTRES))
+
+
+def lire_cle(texte):
+    if not texte.isdecimal():
+        raise ValueError(f"la clé « {texte} » n'est pas un nombre")
+    return int(texte)
+
+
+# Exemple : python3 comptine.py proteger 243 BADGE
+def main(arguments):
+    actions = {"proteger": proteger, "deproteger": deproteger}
+    try:
+        if arguments == ["nouvelle-cle"]:
+            print(nouvelle_cle())
+        elif len(arguments) == 3 and arguments[0] in actions:
+            action, cle, texte = arguments
+            print(actions[action](texte, lire_cle(cle)))
+        else:
+            sys.exit("Usage : python3 comptine.py nouvelle-cle | proteger CLE TEXTE | deproteger CLE TEXTE")
+    except ValueError as erreur:
+        sys.exit(f"Erreur : {erreur}")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])
