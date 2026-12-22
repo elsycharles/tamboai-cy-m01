@@ -3,6 +3,7 @@ import secrets
 # Un nombre premier : tout nombre de 1 à P - 1 a alors un inverse, et un seul.
 P = 2**127 - 1
 OCTETS_PAR_NOMBRE = 15
+ERREUR_DE_LECTURE = "clé incorrecte ou message abîmé"
 
 
 # Trouve le nombre qui, multiplié par x, donne 1 modulo p ; 0 n'a pas d'inverse, donc il reste 0.
@@ -30,9 +31,12 @@ def en_texte(nombres):
     for nombre in nombres:
         groupe = nombre.to_bytes(OCTETS_PAR_NOMBRE + 1, "big").lstrip(b"\x00")
         if not groupe.startswith(b"\x01"):
-            raise ValueError("ce nombre ne correspond à aucun texte")
+            raise ValueError(ERREUR_DE_LECTURE)
         octets += groupe[1:]
-    return octets.decode("utf-8")
+    try:
+        return octets.decode("utf-8")
+    except UnicodeDecodeError:
+        raise ValueError(ERREUR_DE_LECTURE) from None
 
 
 # Tire au hasard les deux paramètres d et a.
@@ -46,3 +50,15 @@ def verifier_cle(cle):
     if not 0 <= d < P or not 1 <= a <= P // 2:
         raise ValueError("d doit être entre 0 et P - 1, et a entre 1 et P / 2")
     return d, a
+
+
+# d avance de 1 à chaque nombre : deux morceaux de texte identiques donnent deux résultats différents.
+def proteger(texte, cle):
+    d, a = verifier_cle(cle)
+    return [f(x, d + rang, a) for rang, x in enumerate(en_nombres(texte))]
+
+
+# Applique la même fonction, avec les signes de d et de a changés.
+def deproteger(nombres, cle):
+    d, a = verifier_cle(cle)
+    return en_texte(f(y, -(d + rang), -a) for rang, y in enumerate(nombres))

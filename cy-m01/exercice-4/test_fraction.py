@@ -1,7 +1,9 @@
 import random
 import unittest
 
-from fraction import P, en_nombres, en_texte, f, inverse, nouvelle_cle, verifier_cle
+from fraction import P, deproteger, en_nombres, en_texte, f, inverse, nouvelle_cle, proteger, verifier_cle
+
+CLE = (5, 8)
 
 
 class TestInverse(unittest.TestCase):
@@ -73,6 +75,31 @@ class TestCle(unittest.TestCase):
                 jumelle = (d + 2 * inverse(a, 29), -a)
                 differences = sum(f(x, d, a, 29) != f(x, *jumelle, 29) for x in range(29))
                 self.assertLessEqual(differences, 3)
+
+
+class TestAllerRetour(unittest.TestCase):
+    def test_messages_varies(self):
+        for message in ("", "A", "Bonjour Paul", "Ça va, Élodie ? 👋\nÀ 18h30 !", "Mbote na yo ! " * 50):
+            with self.subTest(message=message):
+                self.assertEqual(deproteger(proteger(message, CLE), CLE), message)
+
+    def test_mille_cles_au_hasard(self):
+        message = "Rendez-vous à 18h30 devant la gare"
+        for _ in range(1000):
+            cle = nouvelle_cle()
+            self.assertEqual(deproteger(proteger(message, cle), cle), message)
+
+    def test_deux_morceaux_identiques_donnent_deux_nombres_differents(self):
+        self.assertEqual(len(set(proteger("A" * 15 * 100, CLE))), 100)
+
+    # Avec un seul étage, une clé fausse de 1 redonnait presque tout le message.
+    def test_une_cle_presque_juste_est_refusee(self):
+        proteges = proteger("Rendez-vous à 18h30 devant la gare", CLE)
+        for d in range(16):
+            for a in range(1, 20):
+                if (d, a) != CLE:
+                    with self.subTest(d=d, a=a), self.assertRaisesRegex(ValueError, "clé incorrecte"):
+                        deproteger(proteges, (d, a))
 
 
 if __name__ == "__main__":
