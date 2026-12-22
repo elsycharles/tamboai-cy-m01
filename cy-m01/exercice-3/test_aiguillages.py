@@ -1,9 +1,11 @@
+import contextlib
+import io
 import itertools
 import random
 import unittest
 from collections import Counter
 
-from aiguillages import deproteger, lire_cle, melanger, nouvelle_cle, preparer, proteger, remonter, voyager
+from aiguillages import deproteger, lire_cle, main, melanger, nouvelle_cle, preparer, proteger, remonter, voyager
 
 CLE = "2BCDAF9B37822500A45538DDF20028C40D2C2980667CC8D5EF62CF0DD2242E89"
 TOUS_LES_CARACTERES = "".join(chr(code) for code in range(256))
@@ -143,3 +145,31 @@ class TestConversations(unittest.TestCase):
     def test_conversations_numerotees(self):
         proteges = {proteger("Rendez-vous à 18h30", f"{numero:08X}" + CLE[8:]) for numero in range(100)}
         self.assertEqual(len(proteges), 100)
+
+
+class TestLigneDeCommande(unittest.TestCase):
+    def lancer(self, *arguments):
+        sortie = io.StringIO()
+        with contextlib.redirect_stdout(sortie):
+            main(list(arguments))
+        return sortie.getvalue().rstrip("\n")
+
+    def test_proteger_puis_deproteger(self):
+        cle = self.lancer("nouvelle-cle")
+        protege = self.lancer("proteger", cle, "- Ça va ?")
+        self.assertEqual(self.lancer("deproteger", cle, protege), "- Ça va ?")
+
+    def test_exemple_du_readme(self):
+        self.assertEqual(self.lancer("proteger", CLE, "Ça va ?"), "DC 78 1C 9B 89 CB CE")
+
+    def test_erreurs_sans_trace_python(self):
+        erreurs = (
+            [], ["proteger", CLE], ["proteger", "2B", "A"], ["proteger", CLE, "€"], ["deproteger", CLE, "xyz"],
+        )
+        for arguments in erreurs:
+            with self.subTest(arguments=arguments):
+                self.assertRaises(SystemExit, main, arguments)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,6 +1,7 @@
 # Exercice 3 : les aiguillages. Chaque caractère est un train qui passe 8 aiguillages et arrive dans une gare.
 import secrets
 import string
+import sys
 
 CHIFFRES_DE_LA_CLE = 64
 # Assez de voyages pour passer par tous les aiguillages, même les moins fréquentés.
@@ -75,3 +76,34 @@ def deproteger(protege, cle):
     verifier(protege)
     reseau = preparer(cle)
     return "".join(chr(remonter(reseau, ord(caractere))) for caractere in protege)
+
+
+# Écrit le texte protégé en hexadécimal, car beaucoup des 256 caractères sont invisibles à l'écran.
+def en_hexadecimal(protege):
+    return protege.encode("latin-1").hex(" ").upper()
+
+
+def depuis_hexadecimal(texte):
+    try:
+        return bytes.fromhex(texte).decode("latin-1")
+    except ValueError:
+        raise ValueError("le message protégé doit être écrit en hexadécimal, comme 3F A0 1B") from None
+
+
+# Exemple : python3 aiguillages.py nouvelle-cle, puis python3 aiguillages.py proteger CLE "Ça va ?"
+def main(arguments):
+    try:
+        if arguments == ["nouvelle-cle"]:
+            print(nouvelle_cle())
+        elif len(arguments) == 3 and arguments[0] == "proteger":
+            print(en_hexadecimal(proteger(arguments[2], arguments[1])))
+        elif len(arguments) == 3 and arguments[0] == "deproteger":
+            print(deproteger(depuis_hexadecimal(arguments[2]), arguments[1]))
+        else:
+            sys.exit("Usage : python3 aiguillages.py nouvelle-cle | proteger CLE TEXTE | deproteger CLE HEXADECIMAL")
+    except ValueError as erreur:
+        sys.exit(f"Erreur : {erreur}")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])
