@@ -36,5 +36,17 @@ class TestAllerRetour(unittest.TestCase):
         self.assertEqual(deproteger(proteger("")), "")
 
 
+class TestRefus(unittest.TestCase):
+    def test_refuse_ce_qui_n_est_pas_une_lettre(self):
+        for texte in ("DEUX MOTS", "ÉTÉ", "A1", "fin.", "ı"):
+            with self.subTest(texte=texte):
+                self.assertRaises(ValueError, proteger, texte)
+                self.assertRaises(ValueError, deproteger, texte)
+
+    def test_l_erreur_donne_le_caractere_et_sa_position(self):
+        with self.assertRaisesRegex(ValueError, r"« 1 » \(position 3\)"):
+            proteger("AB1")
+
+
 if __name__ == "__main__":
     unittest.main()

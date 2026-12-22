@@ -17,9 +17,18 @@ ALLER = str.maketrans(LETTRES, TRESSE + TRESSE.lower())
 RETOUR = str.maketrans(TRESSE + TRESSE.lower(), LETTRES)
 
 
+# Refuse ce qui n'est pas une lettre : ce caractère resterait lisible dans le message protégé.
+def verifier(texte):
+    for position, caractere in enumerate(texte, start=1):
+        if caractere not in LETTRES:
+            raise ValueError(f"« {caractere} » (position {position}) n'est pas une lettre de A à Z")
+
+
 def proteger(texte):
+    verifier(texte)
     return texte.translate(ALLER)
 
 
 def deproteger(texte):
+    verifier(texte)
     return texte.translate(RETOUR)
