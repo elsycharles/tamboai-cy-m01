@@ -1,7 +1,8 @@
 import itertools
+import random
 import unittest
 
-from aiguillages import voyager
+from aiguillages import remonter, voyager
 
 
 class TestVoyager(unittest.TestCase):
@@ -27,3 +28,15 @@ class TestVoyager(unittest.TestCase):
             self.assertEqual(len(set(gares)), 8)
             tables.add(gares)
         self.assertEqual(len(tables), 128)
+
+
+class TestRemonter(unittest.TestCase):
+    # Le récepteur part du même réseau : il retrouve les consignes, et ses aiguillages basculent comme ceux de l'envoi.
+    def test_remonter_retrouve_les_consignes(self):
+        hasard = random.Random(1)
+        envoi = [0] + hasard.choices((0, 1), k=255)
+        reception = list(envoi)
+        for _ in range(2000):
+            consignes = hasard.randrange(256)
+            self.assertEqual(remonter(reception, voyager(envoi, consignes)), consignes)
+            self.assertEqual(reception, envoi)

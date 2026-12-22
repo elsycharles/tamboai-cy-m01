@@ -12,3 +12,13 @@ def voyager(reseau, consignes):
         reseau[place] ^= 1
         place = 2 * place + sens
     return place - len(reseau)
+
+
+# Remonte de la gare au départ pour retrouver les consignes, et bascule les mêmes aiguillages.
+def remonter(reseau, gare):
+    place, consignes = gare + len(reseau), 0
+    while place > 1:
+        place, sens = divmod(place, 2)
+        consignes = 2 * consignes + (sens ^ reseau[place])
+        reseau[place] ^= 1
+    return consignes
