@@ -1,0 +1,29 @@
+import itertools
+import unittest
+
+from aiguillages import voyager
+
+
+class TestVoyager(unittest.TestCase):
+    # Le petit réseau du README : 3 aiguillages (le 1 et le 3 sont inversés) et 4 gares.
+    def test_petit_reseau_a_la_main(self):
+        gauche_gauche, gauche_droite, droite_gauche, droite_droite = 0b00, 0b10, 0b01, 0b11
+        self.assertEqual(voyager([0, 1, 0, 1], gauche_gauche), 3)
+        self.assertEqual(voyager([0, 1, 0, 1], gauche_droite), 2)
+        self.assertEqual(voyager([0, 1, 0, 1], droite_gauche), 0)
+        self.assertEqual(voyager([0, 1, 0, 1], droite_droite), 1)
+
+    # Le train passe les aiguillages 1 et 3, qui basculent ; le 2 ne bouge pas.
+    def test_les_aiguillages_traverses_basculent(self):
+        reseau = [0, 1, 0, 1]
+        voyager(reseau, 0b00)
+        self.assertEqual(reseau, [0, 0, 0, 0])
+
+    # On essaie les 128 réseaux de 7 aiguillages : 8 trains différents arrivent toujours dans 8 gares différentes.
+    def test_tous_les_petits_reseaux(self):
+        tables = set()
+        for positions in itertools.product((0, 1), repeat=7):
+            gares = tuple(voyager([0, *positions], consignes) for consignes in range(8))
+            self.assertEqual(len(set(gares)), 8)
+            tables.add(gares)
+        self.assertEqual(len(tables), 128)
