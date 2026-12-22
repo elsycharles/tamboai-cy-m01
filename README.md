@@ -12,6 +12,7 @@ Chaque méthode corrige une limite de la précédente.
 |---|---|---|
 | F1-17 | [Exercice 1 : la tresse](cy-m01/exercice-1/README.md) | une autre règle que le décalage, sans clé |
 | F1-18 | [Exercice 2 : le paquet de cartes](cy-m01/exercice-2/README.md) | une clé, avec 456 976 possibilités dès 4 lettres |
+| F1-19 | [Exercice 3 : le damier glissant](cy-m01/exercice-3/README.md) | 256 caractères, et une clé différente pour chaque conversation |
 
 ## Organisation du dépôt
 
