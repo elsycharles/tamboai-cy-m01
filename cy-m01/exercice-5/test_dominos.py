@@ -1,7 +1,7 @@
 import random
 import unittest
 
-from dominos import demelanger, melanger, nouvelle_cle, pousser, relever, tourner, verifier_cle
+from dominos import demelanger, deproteger, melanger, nouvelle_cle, pousser, proteger, relever, tourner, verifier_cle
 
 CLE = bytes(range(1, 17))
 
@@ -56,6 +56,23 @@ class TestCle(unittest.TestCase):
         for cle in (b"", b"court", bytes(17)):
             with self.subTest(cle=cle), self.assertRaisesRegex(ValueError, "16 octets"):
                 verifier_cle(cle)
+
+
+class TestAllerRetour(unittest.TestCase):
+    def test_texte_vide_et_emojis(self):
+        for message in ("", "ok", "Ça va, Élodie ? 👋\nÀ 18h30 !"):
+            octets = message.encode("utf-8")
+            self.assertEqual(deproteger(proteger(octets, CLE), CLE), octets)
+
+    # Une photo ou un son n'est qu'une suite d'octets quelconques.
+    def test_n_importe_quels_octets(self):
+        hasard = random.Random(3)
+        for longueur in (1, 15, 16, 17, 1000, 20_000):
+            octets, cle = hasard.randbytes(longueur), hasard.randbytes(16)
+            self.assertEqual(deproteger(proteger(octets, cle), cle), octets)
+
+    def test_le_meme_message_ne_donne_jamais_le_meme_resultat(self):
+        self.assertEqual(len({proteger(b"ok", CLE) for _ in range(1000)}), 1000)
 
 
 if __name__ == "__main__":

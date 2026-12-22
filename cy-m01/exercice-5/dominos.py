@@ -2,6 +2,8 @@
 import secrets
 TAILLE_CLE = 16
 PASSAGES = 4
+TAILLE_HASARD = 16
+TEMOINS = bytes(8)
 
 
 # Fait tourner les 8 bits d'un octet vers la gauche : ceux qui sortent reviennent à droite.
@@ -59,3 +61,18 @@ def nouvelle_cle():
 def verifier_cle(cle):
     if len(cle) != TAILLE_CLE:
         raise ValueError(f"la clé doit avoir {TAILLE_CLE} octets")
+
+
+# Ajoute du hasard devant, pour que deux messages identiques diffèrent, et des zéros témoins derrière.
+def proteger(message, cle):
+    verifier_cle(cle)
+    return melanger(secrets.token_bytes(TAILLE_HASARD) + message + TEMOINS, cle)
+
+
+# Enlève le hasard et les témoins ; si les témoins ont changé, la clé est mauvaise ou le message a été modifié.
+def deproteger(protege, cle):
+    verifier_cle(cle)
+    octets = demelanger(protege, cle)
+    if len(octets) < TAILLE_HASARD + len(TEMOINS) or not octets.endswith(TEMOINS):
+        raise ValueError("clé incorrecte ou message modifié")
+    return octets[TAILLE_HASARD:-len(TEMOINS)]
