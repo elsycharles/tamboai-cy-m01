@@ -1,5 +1,6 @@
 # Exercice 5 : les dominos. Chaque octet protégé pousse le suivant, et la clé change à chaque octet.
 TAILLE_CLE = 16
+PASSAGES = 4
 
 
 # Fait tourner les 8 bits d'un octet vers la gauche : ceux qui sortent reviennent à droite.
@@ -34,3 +35,16 @@ def relever(octets, cle, passage):
         avancer_cle(cle, place, protege)
         voisin = protege
     return bytes(resultat)
+
+
+# Pousse les dominos dans un sens puis dans l'autre, deux fois : chaque octet finit par toucher tous les autres.
+def melanger(octets, cle):
+    for passage in range(1, PASSAGES + 1):
+        octets = pousser(octets, cle, passage)[::-1]
+    return octets
+
+
+def demelanger(octets, cle):
+    for passage in range(PASSAGES, 0, -1):
+        octets = relever(octets[::-1], cle, passage)
+    return octets

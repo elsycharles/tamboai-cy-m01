@@ -1,7 +1,7 @@
 import random
 import unittest
 
-from dominos import pousser, relever, tourner
+from dominos import demelanger, melanger, pousser, relever, tourner
 
 CLE = bytes(range(1, 17))
 
@@ -37,6 +37,14 @@ class TestPassage(unittest.TestCase):
         protege = pousser(b"A" * 10_000, CLE, 1)
         morceaux = {protege[debut:debut + 8] for debut in range(len(protege) - 7)}
         self.assertEqual(len(morceaux), len(protege) - 7)
+
+
+class TestAllersRetours(unittest.TestCase):
+    def test_demelanger_defait_melanger(self):
+        hasard = random.Random(2)
+        for longueur in range(200):
+            octets, cle = hasard.randbytes(longueur), hasard.randbytes(16)
+            self.assertEqual(demelanger(melanger(octets, cle), cle), octets)
 
 
 if __name__ == "__main__":
