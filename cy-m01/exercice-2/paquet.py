@@ -11,3 +11,12 @@ def couper(paquet, nombre):
 def tresser(paquet):
     milieu = len(paquet) // 2
     return "".join(f + d for d, f in zip(paquet[:milieu], paquet[milieu:]))
+
+
+# Pour chaque lettre du mot-clé : coupe le paquet à son rang (A = 1, B = 2, ... Z = 26), puis tresse.
+def melanger(cle):
+    paquet = ALPHABET
+    for lettre in cle.upper():
+        rang = ALPHABET.index(lettre) + 1
+        paquet = tresser(couper(paquet, rang))
+    return paquet
