@@ -3,6 +3,7 @@ import secrets
 import string
 
 CHIFFRES_DE_LA_CLE = 64
+NOMBRE_DE_GARES = 256
 
 
 # Envoie un train du départ à une gare : l'aiguillage n mène à la place 2n (à gauche) ou 2n + 1 (à droite).
@@ -40,12 +41,21 @@ def lire_cle(cle):
     return [int(chiffre) for chiffre in f"{int(cle, 16):0256b}"]
 
 
+# Refuse un caractère qui n'a pas de gare, comme € ou un émoji.
+def verifier(texte):
+    for position, caractere in enumerate(texte, start=1):
+        if ord(caractere) >= NOMBRE_DE_GARES:
+            raise ValueError(f"« {caractere} » (position {position}) ne fait pas partie des 256 caractères")
+
+
 # Le code du caractère donne les 8 consignes du train ; le numéro de la gare d'arrivée donne le caractère protégé.
 def proteger(texte, cle):
+    verifier(texte)
     reseau = lire_cle(cle)
     return "".join(chr(voyager(reseau, ord(caractere))) for caractere in texte)
 
 
 def deproteger(protege, cle):
+    verifier(protege)
     reseau = lire_cle(cle)
     return "".join(chr(remonter(reseau, ord(caractere))) for caractere in protege)
