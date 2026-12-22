@@ -103,3 +103,27 @@ class TestTrainDEssai(unittest.TestCase):
             melanger(reseau)
             reseaux[tuple(reseau)] += 1
         self.assertLessEqual(max(reseaux.values()), 8)
+
+
+class TestRegleDOr(unittest.TestCase):
+    # À chaque position du message, les 256 caractères arrivent dans 256 gares différentes.
+    def test_aucune_collision(self):
+        reseau = preparer(CLE)
+        for position in range(200):
+            self.assertEqual(len({voyager(list(reseau), code) for code in range(256)}), 256)
+            voyager(reseau, position)
+
+    # Le même caractère répété 256 fois visite les 256 gares, une fois chacune.
+    def test_une_lettre_repetee_ne_se_voit_pas(self):
+        for caractere in ("A", " ", "é", "\x00"):
+            self.assertEqual(len(set(proteger(caractere * 256, CLE))), 256)
+
+
+class TestDifferenceAvecLeDecalage(unittest.TestCase):
+    # Un décalage, même avec un mot-clé, ajoute le même nombre aux 256 caractères d'une position : un seul écart.
+    def test_ce_n_est_pas_un_decalage(self):
+        reseau = preparer(CLE)
+        for position in range(100):
+            ecarts = {(voyager(list(reseau), code) - code) % 256 for code in range(256)}
+            self.assertGreater(len(ecarts), 100)
+            voyager(reseau, position)
