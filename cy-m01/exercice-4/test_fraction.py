@@ -102,5 +102,28 @@ class TestAllerRetour(unittest.TestCase):
                         deproteger(proteges, (d, a))
 
 
+class TestRegleDOr(unittest.TestCase):
+    # Modulo 29, on essaie toutes les clés : jamais deux nombres sur le même résultat, et le retour est exact.
+    def test_toutes_les_cles_modulo_29(self):
+        for d in range(29):
+            for a in range(1, 15):
+                resultats = [f(x, d, a, 29) for x in range(29)]
+                self.assertEqual(len(set(resultats)), 29)
+                self.assertEqual([f(y, -d, -a, 29) for y in resultats], list(range(29)))
+
+    # Deux clés différentes ne sont jamais d'accord sur plus de 4 nombres : aucune clé n'en double une autre.
+    def test_aucune_cle_en_double_modulo_29(self):
+        fonctions = [[f(x, d, a, 29) for x in range(29)] for d in range(29) for a in range(1, 15)]
+        for rang, premiere in enumerate(fonctions):
+            for seconde in fonctions[:rang]:
+                self.assertLessEqual(sum(y == z for y, z in zip(premiere, seconde)), 4)
+
+    # Avec une droite a*x + b, l'écart entre deux voisins est toujours le même ; ici il change à chaque fois.
+    def test_aucune_regularite_entre_voisins(self):
+        resultats = [f(x, *CLE) for x in range(1000)]
+        ecarts = {(suivant - precedent) % P for precedent, suivant in zip(resultats, resultats[1:])}
+        self.assertEqual(len(ecarts), 999)
+
+
 if __name__ == "__main__":
     unittest.main()
