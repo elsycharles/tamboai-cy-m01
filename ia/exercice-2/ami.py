@@ -1,4 +1,5 @@
 # Exercice 2 : l'ami et ses sacs de billes. Il choisit chaque mot d'après les deux mots d'avant.
+import random
 from collections import Counter
 from fractions import Fraction
 
@@ -18,8 +19,9 @@ def decouper(reponse):
 
 class Ami:
     # Met une bille par suite vue, dans le sac des deux mots d'avant.
-    def __init__(self, reponses):
-        self.billes = {}
+    def __init__(self, reponses, hasard=None):
+        self.hasard = hasard or random.Random()
+        self.billes, self.sacs = {}, {}
         for reponse in reponses:
             mots = [DEBUT, DEBUT] + decouper(reponse) + [FIN]
             for avant, dernier, suite in zip(mots, mots[1:], mots[2:]):
@@ -29,3 +31,11 @@ class Ami:
     def proportions(self, avant, dernier):
         billes = self.billes[avant, dernier]
         return {suite: Fraction(nombre, len(billes)) for suite, nombre in Counter(billes).items()}
+
+    # Pioche une bille sans la remettre ; quand le sac est vide, toutes les billes y retournent, mélangées.
+    def piocher(self, avant, dernier):
+        sac = self.sacs.setdefault((avant, dernier), [])
+        if not sac:
+            sac.extend(self.billes[avant, dernier])
+            self.hasard.shuffle(sac)
+        return sac.pop()

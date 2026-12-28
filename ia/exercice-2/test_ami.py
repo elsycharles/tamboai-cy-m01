@@ -1,4 +1,5 @@
 import unittest
+from collections import Counter
 from fractions import Fraction
 
 from ami import DEBUT, FIN, Ami, decouper
@@ -26,6 +27,18 @@ class TestBilles(unittest.TestCase):
     def test_proportions_annoncees(self):
         ami = Ami(["Ça va bien", "Ça va mieux", "Ça va bien"])
         self.assertEqual(ami.proportions("ça", "va"), {"bien": Fraction(2, 3), "mieux": Fraction(1, 3)})
+
+
+class TestPiocher(unittest.TestCase):
+    # Un sac de 6 billes donne toujours 3 « bien », 2 « mieux » et 1 « super » en 6 tirages, dans un ordre au hasard.
+    def test_un_sac_vide_a_donne_toutes_ses_billes(self):
+        ami = Ami(["Ça va bien"] * 3 + ["Ça va mieux"] * 2 + ["Ça va super"])
+        ordres = set()
+        for _ in range(200):
+            tirages = [ami.piocher("ça", "va") for _ in range(6)]
+            self.assertEqual(Counter(tirages), {"bien": 3, "mieux": 2, "super": 1})
+            ordres.add(tuple(tirages))
+        self.assertGreater(len(ordres), 30)
 
 
 if __name__ == "__main__":
