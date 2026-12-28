@@ -6,6 +6,7 @@ from fractions import Fraction
 MOT = r"[^\W_]+(?:['-][^\W_]+)*"
 # La page des mots qui commencent une phrase.
 DEBUT = "<début>"
+PROPOSITIONS = 3
 
 
 # Coupe un message en phrases, puis chaque phrase en mots, sans majuscules ni ponctuation.
@@ -32,3 +33,10 @@ def frequences(carnet, mot):
     batons = carnet[mot]
     total = sum(batons.values())
     return {suite: Fraction(nombre, total) for suite, nombre in batons.items()}
+
+
+# Propose les trois suites les plus fréquentes du dernier mot ; à égalité, la plus récente passe devant.
+def proposer(carnet, texte):
+    dernier = ([DEBUT] + decouper(texte)[-1])[-1]
+    suites = reversed(frequences(carnet, dernier).items())
+    return sorted(suites, key=lambda suite: suite[1], reverse=True)[:PROPOSITIONS]
