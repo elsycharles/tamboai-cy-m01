@@ -6,3 +6,6 @@ __pycache__/
 .DS_Store
 .idea/
 .vscode/
+
+# Carnet du clavier : il contient des mots de messages privés
+ia/exercice-1/carnet.json
