@@ -28,6 +28,14 @@ En cours, on a vu l'encodage A = 01, B = 02, puis le décalage : d'un rang, de p
 | La fraction à étages | La fonction utilise l'inverse 1/x, et un nombre contient 15 octets au lieu d'une seule lettre. |
 | Les dominos | Ajouter la clé n'est qu'une opération sur trois. Chaque octet pousse le suivant, donc le résultat dépend de tout le message. |
 
+## IA-M01 : prévoir et écrire un message
+
+Ces programmes apprennent en comptant les mots, sans réseau de neurones ni modèle déjà entraîné.
+
+| Tâche | Programme | Ce qu'il fait |
+|---|---|---|
+| F1-22 | [Exercice 1 : le clavier et son carnet](ia/exercice-1/README.md) | propose trois mots, et apprend à chaque message envoyé |
+
 ## Lancer les tests
 
 Il faut Python 3.9 ou une version plus récente, et rien d'autre à installer.
