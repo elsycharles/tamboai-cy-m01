@@ -1,7 +1,7 @@
 import unittest
 from fractions import Fraction
 
-from clavier import DEBUT, apprendre, decouper, frequences, proposer
+from clavier import DEBUT, TOUS, apprendre, decouper, frequences, proposer
 
 
 class TestDecouper(unittest.TestCase):
@@ -65,6 +65,32 @@ class TestProposer(unittest.TestCase):
         for texte in ("", "Ça va ?", "Ça va. "):
             with self.subTest(texte=texte):
                 self.assertEqual(proposer(carnet, texte), [("je", 1)])
+
+
+class TestMotJamaisVu(unittest.TestCase):
+    def setUp(self):
+        self.carnet = {}
+        for message in ("Je mange", "Je dors", "Tu dors"):
+            apprendre(self.carnet, message)
+
+    def test_propose_les_mots_les_plus_frequents(self):
+        self.assertEqual(self.carnet[TOUS], {"je": 2, "mange": 1, "dors": 2, "tu": 1})
+        self.assertEqual([suite for suite, _ in proposer(self.carnet, "ordinateur")], ["dors", "je", "tu"])
+
+    # « mange » finit toujours la phrase : il est connu, mais il n'a pas de page.
+    def test_un_mot_qui_n_a_jamais_eu_de_suite(self):
+        self.assertEqual(proposer(self.carnet, "mange"), proposer(self.carnet, "ordinateur"))
+
+    def test_les_frequences_font_aussi_100_pour_cent(self):
+        self.assertEqual(sum(frequences(self.carnet, "ordinateur").values()), 1)
+
+    def test_n_importe_quel_texte_est_accepte(self):
+        for texte in ("xyz", "12345", "👋", "???", "   ", "'", "你好", "<début>", "a" * 10_000, "\n\n", "_"):
+            with self.subTest(texte=texte[:20]):
+                self.assertTrue(proposer(self.carnet, texte))
+
+    def test_un_carnet_vide_ne_propose_rien(self):
+        self.assertEqual(proposer({}, "bonne"), [])
 
 
 if __name__ == "__main__":

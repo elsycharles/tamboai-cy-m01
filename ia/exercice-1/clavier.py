@@ -4,8 +4,8 @@ from fractions import Fraction
 
 # Des lettres ou des chiffres ; une apostrophe ou un tiret peut relier deux parties, comme « j'arrive ».
 MOT = r"[^\W_]+(?:['-][^\W_]+)*"
-# La page des mots qui commencent une phrase.
-DEBUT = "<début>"
+# Deux pages à part : les mots qui commencent une phrase, et tous les mots ensemble.
+DEBUT, TOUS = "<début>", "<tous>"
 PROPOSITIONS = 3
 
 
@@ -26,11 +26,13 @@ def apprendre(carnet, message):
     for mots in decouper(message):
         for avant, mot in zip([DEBUT] + mots, mots):
             noter(carnet, avant, mot)
+            noter(carnet, TOUS, mot)
 
 
 # Donne la fréquence de chaque suite d'un mot, en fractions exactes : leur total fait toujours 1, soit 100 %.
 def frequences(carnet, mot):
-    batons = carnet[mot]
+    # Un mot jamais vu n'a pas de page : on prend celle de tous les mots.
+    batons = carnet.get(mot) or carnet.get(TOUS, {})
     total = sum(batons.values())
     return {suite: Fraction(nombre, total) for suite, nombre in batons.items()}
 
