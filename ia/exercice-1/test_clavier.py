@@ -1,7 +1,9 @@
+import tempfile
 import unittest
 from fractions import Fraction
+from pathlib import Path
 
-from clavier import DEBUT, TOUS, apprendre, decouper, frequences, proposer
+from clavier import DEBUT, TOUS, apprendre, carnet_neuf, decouper, frequences, lire_phrases, proposer
 
 
 class TestDecouper(unittest.TestCase):
@@ -91,6 +93,27 @@ class TestMotJamaisVu(unittest.TestCase):
 
     def test_un_carnet_vide_ne_propose_rien(self):
         self.assertEqual(proposer({}, "bonne"), [])
+
+
+class TestPhrases(unittest.TestCase):
+    def test_au_moins_200_phrases_differentes(self):
+        self.assertGreaterEqual(len({str(decouper(phrase)) for phrase in lire_phrases()}), 200)
+
+    # Le dépôt est public : aucune adresse e-mail et aucun numéro de téléphone dans les phrases.
+    def test_aucune_donnee_privee(self):
+        for phrase in lire_phrases():
+            with self.subTest(phrase=phrase):
+                self.assertNotRegex(phrase, r"@|\d([ .-]?\d){7}")
+
+    def test_les_commentaires_et_les_lignes_vides_ne_comptent_pas(self):
+        with tempfile.TemporaryDirectory() as dossier:
+            fichier = Path(dossier) / "phrases.txt"
+            fichier.write_text("# Exemple\n\n  Bonne nuit  \n", encoding="utf-8")
+            self.assertEqual(lire_phrases(fichier), ["Bonne nuit"])
+
+    def test_le_carnet_neuf_connait_les_phrases(self):
+        carnet = carnet_neuf(["Bonne nuit", "Bonne idée"])
+        self.assertEqual(carnet["bonne"], {"nuit": 1, "idée": 1})
 
 
 if __name__ == "__main__":

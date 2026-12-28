@@ -1,0 +1,222 @@
+# Phrases d'exemple, à remplacer par celles de l'équipe : une phrase par ligne, au moins 200.
+Bonjour, tu vas bien ?
+Bonjour à tous, bonne journée
+Bonsoir, tu es à la maison ?
+Salut, tu fais quoi ce soir ?
+Salut tout le monde
+Coucou, tu as bien dormi ?
+Bonne nuit, à demain
+Bonne nuit et fais de beaux rêves
+Bonne nuit tout le monde
+Bonne nuit, je vais dormir
+Bonne journée à toi aussi
+Bonne journée et bon courage
+Bonne journée à tous
+Bonne soirée à tous
+Bonne soirée, on se parle demain
+Bonne idée, on fait comme ça
+Bonne fête à toute la famille
+Bon courage pour demain
+Bon courage pour ton examen
+Bon appétit à tous
+Bon anniversaire à toi
+Bon voyage et fais attention à toi
+Tu es où ?
+Tu es déjà là ?
+Tu es libre ce soir ?
+Tu es libre demain matin ?
+Tu es sûr de toi ?
+Tu es encore au travail ?
+Tu viens à quelle heure ?
+Tu viens avec nous demain ?
+Tu viens ce soir ou pas ?
+Tu peux m'appeler ce soir ?
+Tu peux m'aider pour le devoir ?
+Tu peux m'envoyer la photo ?
+Tu peux passer à la maison demain ?
+Tu peux me dire l'heure du cours ?
+Tu as vu mon message ?
+Tu as vu le match hier soir ?
+Tu as fini le devoir de maths ?
+Tu as fini de manger ?
+Tu as reçu mon message ?
+Tu as reçu la photo ?
+Tu as besoin de quelque chose ?
+Tu as raison, je vais essayer
+Tu fais quoi ce week-end ?
+Tu fais quoi demain après-midi ?
+Tu veux venir avec moi ?
+Tu veux manger quoi ce soir ?
+Tu veux que je t'aide ?
+Tu me manques beaucoup
+Tu me dis quand tu arrives
+Je suis en route
+Je suis en retard, pardon
+Je suis en réunion, je te rappelle
+Je suis à la maison
+Je suis à l'école
+Je suis au marché avec maman
+Je suis dans le bus
+Je suis presque là
+Je suis devant la porte
+Je suis avec mon frère
+Je suis d'accord avec toi
+Je suis malade, je ne viens pas
+Je vais dormir, bonne nuit
+Je vais à la maison
+Je vais au marché ce matin
+Je vais t'appeler ce soir
+Je vais t'envoyer la photo
+Je vais voir avec mon frère
+Je vais être en retard
+Je vais bien, merci
+Je vais commencer le devoir ce soir
+Je te rappelle dans cinq minutes
+Je te rappelle ce soir
+Je te dis ça demain
+Je t'envoie la photo tout de suite
+Je t'envoie l'adresse
+Je t'attends devant la porte
+Je t'attends à la maison
+Je ne sais pas encore
+Je ne sais pas quoi faire
+Je ne peux pas venir demain
+Je ne peux pas parler maintenant
+Je ne comprends pas cet exercice
+Je ne trouve pas mon téléphone
+Je n'ai pas compris le cours
+Je n'ai pas encore mangé
+Je n'ai plus de batterie
+Je n'ai plus de crédit
+Je pense à toi
+Je pense que c'est une bonne idée
+Je pense que tu as raison
+Je peux venir avec mon frère ?
+Je peux te poser une question ?
+Je regarde le match avec papa
+Je rentre à la maison maintenant
+Je rentre demain matin
+Je mange et je te rappelle
+Je travaille demain matin
+J'arrive dans dix minutes
+J'arrive tout de suite
+J'arrive, je suis en route
+J'ai fini le devoir
+J'ai fini de travailler
+J'ai oublié mon cahier à la maison
+J'ai oublié de te répondre
+J'ai faim, on mange quoi ?
+J'ai une bonne nouvelle
+J'ai une question sur le cours
+J'ai vu ton message ce matin
+J'ai raté le bus
+J'ai besoin de ton aide
+J'ai besoin de dormir
+J'ai un examen demain matin
+J'ai bien dormi, merci
+On se voit demain
+On se voit ce soir ?
+On se voit à la maison
+On se voit au terrain à seize heures
+On se parle ce soir
+On se parle demain matin
+On se retrouve devant l'école
+On va au marché ensemble ?
+On va voir le match ce soir ?
+On va être en retard
+On va manger où ?
+On fait comme ça
+On fait quoi ce soir ?
+On fait l'exercice ensemble ?
+On commence à quelle heure ?
+On commence dans cinq minutes
+On a gagné le match
+On a cours demain matin ?
+On a presque fini le projet
+On peut se voir demain ?
+On peut commencer sans toi
+C'est bon pour moi
+C'est bon, je suis là
+C'est une bonne idée
+C'est une très bonne nouvelle
+C'est à quelle heure ?
+C'est à toi de jouer
+C'est pas grave
+C'est pas possible demain
+C'est quoi le programme ?
+C'est quoi ton adresse ?
+C'est trop bien
+C'est trop cher pour moi
+C'est vrai ou pas ?
+C'est fini pour aujourd'hui
+Ça va et toi ?
+Ça va aller, ne t'inquiète pas
+Ça va commencer dans cinq minutes
+Ça marche, à demain
+Ça marche, à tout à l'heure
+Ça dépend de l'heure
+Ça fait longtemps
+Ça fait plaisir de te lire
+Merci beaucoup pour ton aide
+Merci beaucoup, c'est gentil
+Merci à toi
+Merci à tous pour les messages
+Merci pour la photo
+Merci pour tout
+Merci, bonne journée à toi
+D'accord, à demain
+D'accord, je t'attends
+D'accord, on fait comme ça
+D'accord, merci beaucoup
+À demain tout le monde
+À demain matin
+À tout à l'heure
+À ce soir, je t'attends
+À quelle heure tu arrives ?
+À quelle heure commence le cours ?
+Il est à la maison
+Il est déjà parti
+Il est quelle heure ?
+Il est trop tard pour sortir
+Il fait très chaud aujourd'hui
+Il fait froid ce matin
+Il pleut beaucoup ici
+Il y a du monde au marché
+Il y a cours demain ?
+Il y a un problème avec le réseau
+Il n'y a plus de courant
+Il ne répond pas au téléphone
+Elle est à l'école
+Elle est déjà à la maison
+Elle arrive demain matin
+Elle m'a dit de venir ce soir
+Maman demande à quelle heure tu rentres
+Papa est encore au travail
+Mon téléphone n'a plus de batterie
+Mon frère arrive demain
+Ma sœur a eu son examen
+Le cours commence à huit heures
+Le match commence dans dix minutes
+Le réseau est très mauvais ici
+Le bus est en retard
+Le repas est prêt, viens manger
+La réunion commence dans cinq minutes
+La photo est très belle
+Les enfants sont à l'école
+Quand est-ce que tu rentres ?
+Qui vient avec moi au marché ?
+Pourquoi tu ne réponds pas ?
+Pas de problème, à demain
+Pas encore, je suis au travail
+Pardon, je suis en retard
+Pardon, je ne peux pas venir
+Félicitations pour ton examen
+Prends soin de toi
+Fais attention à toi
+Appelle-moi quand tu arrives
+Appelle-moi ce soir
+Attends-moi, j'arrive
+Envoie-moi la photo du cours
+Envoie-moi ton adresse
+N'oublie pas la réunion de demain
+Ne t'inquiète pas, ça va aller

@@ -1,7 +1,9 @@
 # Exercice 1 : le clavier et son carnet. Chaque mot a sa page, avec un bâton pour chaque mot qui l'a suivi.
 import re
 from fractions import Fraction
+from pathlib import Path
 
+PHRASES = Path(__file__).with_name("phrases.txt")
 # Des lettres ou des chiffres ; une apostrophe ou un tiret peut relier deux parties, comme « j'arrive ».
 MOT = r"[^\W_]+(?:['-][^\W_]+)*"
 # Deux pages à part : les mots qui commencent une phrase, et tous les mots ensemble.
@@ -42,3 +44,17 @@ def proposer(carnet, texte):
     dernier = ([DEBUT] + decouper(texte)[-1])[-1]
     suites = reversed(frequences(carnet, dernier).items())
     return sorted(suites, key=lambda suite: suite[1], reverse=True)[:PROPOSITIONS]
+
+
+# Lit les phrases de départ, une par ligne, sans les lignes vides ni celles qui commencent par #.
+def lire_phrases(fichier=PHRASES):
+    lignes = [ligne.strip() for ligne in fichier.read_text(encoding="utf-8").splitlines()]
+    return [ligne for ligne in lignes if ligne and not ligne.startswith("#")]
+
+
+# Remplit un carnet neuf avec une liste de messages.
+def carnet_neuf(messages):
+    carnet = {}
+    for message in messages:
+        apprendre(carnet, message)
+    return carnet
