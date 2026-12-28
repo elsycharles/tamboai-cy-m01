@@ -3,9 +3,24 @@ import re
 
 # Des lettres ou des chiffres ; une apostrophe ou un tiret peut relier deux parties, comme « j'arrive ».
 MOT = r"[^\W_]+(?:['-][^\W_]+)*"
+# La page des mots qui commencent une phrase.
+DEBUT = "<début>"
 
 
 # Coupe un message en phrases, puis chaque phrase en mots, sans majuscules ni ponctuation.
 def decouper(message):
     phrases = re.split(r"[.!?…\n]", message.lower().replace("’", "'"))
     return [re.findall(MOT, phrase) for phrase in phrases]
+
+
+# Ajoute un bâton à un mot ; il repasse en dernier sur la page, donc le dernier est toujours le plus récent.
+def noter(carnet, page, mot):
+    batons = carnet.setdefault(page, {})
+    batons[mot] = batons.pop(mot, 0) + 1
+
+
+# Apprend un message : seules les pages de ses mots changent, les anciens messages ne sont pas relus.
+def apprendre(carnet, message):
+    for mots in decouper(message):
+        for avant, mot in zip([DEBUT] + mots, mots):
+            noter(carnet, avant, mot)

@@ -1,6 +1,6 @@
 import unittest
 
-from clavier import decouper
+from clavier import DEBUT, apprendre, decouper
 
 
 class TestDecouper(unittest.TestCase):
@@ -13,6 +13,23 @@ class TestDecouper(unittest.TestCase):
 
     def test_deux_phrases_sont_separees(self):
         self.assertEqual(decouper("Ça va ? Tu viens"), [["ça", "va"], ["tu", "viens"]])
+
+
+class TestApprendre(unittest.TestCase):
+    def test_exemple_a_la_main(self):
+        carnet = {}
+        for message in ("Bonne nuit", "Bonne journée", "Bonne nuit maman"):
+            apprendre(carnet, message)
+        self.assertEqual(carnet["bonne"], {"nuit": 2, "journée": 1})
+        self.assertEqual(carnet["nuit"], {"maman": 1})
+        self.assertEqual(carnet[DEBUT], {"bonne": 3})
+
+    # Dans « Ça va ? Tu viens », le mot « tu » commence une phrase : il ne suit pas « va ».
+    def test_un_mot_ne_suit_pas_la_phrase_d_avant(self):
+        carnet = {}
+        apprendre(carnet, "Ça va ? Tu viens")
+        self.assertNotIn("va", carnet)
+        self.assertEqual(carnet[DEBUT], {"ça": 1, "tu": 1})
 
 
 if __name__ == "__main__":
