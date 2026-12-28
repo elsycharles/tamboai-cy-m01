@@ -1,5 +1,6 @@
 # Exercice 1 : le clavier et son carnet. Chaque mot a sa page, avec un bâton pour chaque mot qui l'a suivi.
 import re
+from fractions import Fraction
 
 # Des lettres ou des chiffres ; une apostrophe ou un tiret peut relier deux parties, comme « j'arrive ».
 MOT = r"[^\W_]+(?:['-][^\W_]+)*"
@@ -24,3 +25,10 @@ def apprendre(carnet, message):
     for mots in decouper(message):
         for avant, mot in zip([DEBUT] + mots, mots):
             noter(carnet, avant, mot)
+
+
+# Donne la fréquence de chaque suite d'un mot, en fractions exactes : leur total fait toujours 1, soit 100 %.
+def frequences(carnet, mot):
+    batons = carnet[mot]
+    total = sum(batons.values())
+    return {suite: Fraction(nombre, total) for suite, nombre in batons.items()}
