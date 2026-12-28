@@ -1,5 +1,17 @@
 # Journal des versions
 
+## 2.1.0 (28 décembre 2026)
+
+Les deux exercices du module IA-M01 rejoignent le dépôt :
+
+- exercice 1 : le clavier et son carnet, qui propose trois mots et apprend à chaque message ;
+- exercice 2 : l'ami et ses sacs de billes, qui répond à « ça va ? » sans réciter ;
+- `lancer_tests.py` lance les tests des deux modules.
+
+Les phrases et les réponses fournies sont des exemples, à remplacer par celles de l'équipe.
+
+Les 151 tests passent avec Python 3.9 et 3.15.
+
 ## 2.0.0 (22 décembre 2026)
 
 Les 5 méthodes sont maintenant toutes différentes de celles vues en cours :

@@ -1,12 +1,12 @@
-# CY-M01 : mon premier système de protection de données
+# TAMBOai Foundation : exercices CY-M01 et IA-M01
 
-Exercices du module CY-M01 (cybersécurité) de TAMBOai Foundation, Team Kinshasa. Chaque exercice invente une méthode pour protéger un message, puis le retrouver exactement.
+Exercices des modules CY-M01 (cybersécurité) et IA-M01 (intelligence artificielle) de TAMBOai Foundation, Team Kinshasa.
+
+## CY-M01 : protéger un message
+
+Chaque exercice invente une méthode pour protéger un message, puis le retrouver exactement. Chaque méthode corrige une limite de la précédente.
 
 > Ces méthodes servent à apprendre. Elles ne doivent pas protéger de vraies données.
-
-## Les exercices
-
-Chaque méthode corrige une limite de la précédente.
 
 | Tâche | Méthode | Ce qu'elle apporte |
 |---|---|---|
@@ -16,7 +16,7 @@ Chaque méthode corrige une limite de la précédente.
 | F1-20 | [Exercice 4 : la fraction à étages](cy-m01/exercice-4/README.md) | une fonction sur les nombres, qui accepte tous les textes |
 | F1-21 | [Exercice 5 : les dominos](cy-m01/exercice-5/README.md) | n'importe quels octets, et les modifications sont détectées |
 
-## Différences avec les méthodes du cours
+### Différences avec les méthodes du cours
 
 En cours, on a vu l'encodage A = 01, B = 02, puis le décalage : d'un rang, de plusieurs rangs, ou à l'aide d'un mot-clé. Les 5 méthodes fonctionnent autrement :
 
@@ -28,6 +28,15 @@ En cours, on a vu l'encodage A = 01, B = 02, puis le décalage : d'un rang, de p
 | La fraction à étages | La fonction utilise l'inverse 1/x, et un nombre contient 15 octets au lieu d'une seule lettre. |
 | Les dominos | Ajouter la clé n'est qu'une opération sur trois. Chaque octet pousse le suivant, donc le résultat dépend de tout le message. |
 
+## IA-M01 : prévoir et écrire un message
+
+Ces programmes apprennent en comptant les mots, sans réseau de neurones ni modèle déjà entraîné.
+
+| Tâche | Programme | Ce qu'il fait |
+|---|---|---|
+| F1-22 | [Exercice 1 : le clavier et son carnet](ia/exercice-1/README.md) | propose trois mots, et apprend à chaque message envoyé |
+| F1-23 | [Exercice 2 : l'ami et ses sacs de billes](ia/exercice-2/README.md) | répond à « ça va ? » avec ses propres phrases, sans réciter |
+
 ## Lancer les tests
 
 Il faut Python 3.9 ou une version plus récente, et rien d'autre à installer.
@@ -38,7 +47,7 @@ python3 lancer_tests.py
 
 ## Organisation du dépôt
 
-- `cy-m01/exercice-N/` : le dossier demandé par l'énoncé pour chaque exercice, avec son code, ses tests et son explication.
+- `cy-m01/exercice-N/` et `ia/exercice-N/` : les dossiers demandés par l'énoncé, avec le code, les tests et l'explication de chaque exercice.
 - `main` : les versions terminées, marquées par un tag.
 - `develop` : le travail fusionné et testé.
 - `feature/<tâche>` : une branche par tâche, créée depuis `develop` et fusionnée dans `develop` par une pull request.
