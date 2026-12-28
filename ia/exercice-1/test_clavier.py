@@ -1,5 +1,8 @@
+import copy
+import random
 import tempfile
 import unittest
+from collections import Counter
 from fractions import Fraction
 from pathlib import Path
 
@@ -114,6 +117,47 @@ class TestPhrases(unittest.TestCase):
     def test_le_carnet_neuf_connait_les_phrases(self):
         carnet = carnet_neuf(["Bonne nuit", "Bonne idée"])
         self.assertEqual(carnet["bonne"], {"nuit": 1, "idée": 1})
+
+
+# Les trois preuves demandées, vérifiées sur toutes les pages du carnet.
+class TestPreuves(unittest.TestCase):
+    def setUp(self):
+        self.carnet = carnet_neuf(lire_phrases())
+
+    def test_les_frequences_font_toujours_100_pour_cent(self):
+        hasard, mots = random.Random(1), list(self.carnet[TOUS])
+        for _ in range(30):
+            apprendre(self.carnet, " ".join(hasard.choices(mots, k=hasard.randrange(12))))
+            for mot in self.carnet:
+                self.assertEqual(sum(frequences(self.carnet, mot).values()), 1)
+
+    def test_un_mot_jamais_vu_a_trois_propositions(self):
+        self.assertNotIn("xyz", self.carnet)
+        self.assertEqual(len(proposer(self.carnet, "Bonjour xyz")), 3)
+
+    def test_un_nouveau_message_change_les_propositions_de_chaque_mot(self):
+        for mot in list(self.carnet[TOUS]):
+            avant = proposer(self.carnet, mot)
+            apprendre(self.carnet, f"{mot} nouveauté")
+            self.assertNotEqual(proposer(self.carnet, mot), avant)
+
+
+class TestSansToutRelire(unittest.TestCase):
+    def test_un_message_change_seulement_les_pages_de_ses_mots(self):
+        carnet = carnet_neuf(lire_phrases())
+        avant = copy.deepcopy(carnet)
+        apprendre(carnet, "Bonne nuit à tous")
+        changees = {page for page in carnet if carnet[page] != avant.get(page)}
+        self.assertEqual(changees, {DEBUT, TOUS, "bonne", "nuit", "à"})
+
+    # Le carnet rempli message par message contient les mêmes bâtons qu'un recomptage complet.
+    def test_le_resultat_est_le_meme_qu_en_relisant_tout(self):
+        carnet, recomptage = carnet_neuf(lire_phrases()), Counter()
+        for phrase in lire_phrases():
+            for mots in decouper(phrase):
+                recomptage.update(zip(mots, mots[1:]))
+        batons = {(page, mot): nombre for page in carnet for mot, nombre in carnet[page].items()}
+        self.assertEqual({paire: n for paire, n in batons.items() if paire[0] not in (DEBUT, TOUS)}, recomptage)
 
 
 if __name__ == "__main__":
