@@ -3,7 +3,7 @@ import unittest
 from collections import Counter
 from fractions import Fraction
 
-from ami import DEBUT, FIN, Ami, decouper
+from ami import DEBUT, FIN, Ami, decouper, mots_seuls
 
 # L'exemple du README : les deux réponses se croisent sur « ça va ».
 DEUX_REPONSES = ["Oui, ça va bien, merci", "Moi ça va tranquille, et toi ?"]
@@ -56,6 +56,28 @@ class TestEcrire(unittest.TestCase):
         ami = Ami(["Très très très très bien"])
         for _ in range(1000):
             self.assertLessEqual(len(ami.ecrire().split()), 7)
+
+
+class TestRepondre(unittest.TestCase):
+    def test_comparer_sans_ponctuation_ni_emoji(self):
+        self.assertEqual(mots_seuls("Ça va bien, et toi ? 😄"), " ça va bien et toi ")
+
+    # Trois débuts et trois fins donnent 9 réponses, dont 3 apprises : il dit les 6 nouvelles avant de se répéter.
+    def test_il_ne_se_repete_pas(self):
+        apprises = ["Oui, ça va bien", "Moi ça va mieux", "Ah ça va super"]
+        nouvelles = {f"{debut} ça va {fin}" for debut in ("Oui,", "Moi", "Ah") for fin in ("bien", "mieux", "super")}
+        for _ in range(100):
+            ami = Ami(apprises)
+            self.assertEqual({ami.repondre() for _ in range(6)}, nouvelles - set(apprises))
+
+    # « Ça va » est un morceau de « Oui, ça va » : ce serait encore réciter, donc il ne reste que « Oui, ça va bien ».
+    def test_un_morceau_d_une_reponse_apprise_est_refuse(self):
+        for _ in range(100):
+            self.assertEqual(Ami(["Oui, ça va", "Ça va bien", "Ça va, merci"]).repondre(), "Oui, ça va bien")
+
+    def test_avec_une_seule_reponse_apprise_il_se_repete(self):
+        ami = Ami(["Ça va bien"])
+        self.assertEqual([ami.repondre() for _ in range(3)], ["Ça va bien"] * 3)
 
 
 if __name__ == "__main__":

@@ -1,9 +1,14 @@
 # Exercice 2 : l'ami et ses sacs de billes. Il choisit chaque mot d'après les deux mots d'avant.
 import random
-from collections import Counter
+import re
+from collections import Counter, deque
 from fractions import Fraction
 
 DEBUT, FIN = "<début>", "<fin>"
+# L'ami ne redit aucune de ses 10 dernières réponses.
+RETENUES = 10
+# S'il a appris trop peu de réponses pour en inventer, il finit par envoyer le dernier de ses 1 000 brouillons.
+BROUILLONS = 1000
 
 
 # Coupe une réponse en mots ; un signe ou un émoji reste collé au mot d'avant, comme « toi ? ».
@@ -17,11 +22,18 @@ def decouper(reponse):
     return mots
 
 
+# Garde seulement les mots, entre deux espaces, pour comparer des réponses sans la ponctuation ni les émojis.
+def mots_seuls(reponse):
+    return " " + " ".join(re.findall(r"\w+", reponse.lower())) + " "
+
+
 class Ami:
     # Met une bille par suite vue, dans le sac des deux mots d'avant.
     def __init__(self, reponses, hasard=None):
         self.hasard = hasard or random.Random()
         self.billes, self.sacs = {}, {}
+        self.apprises = "|".join(mots_seuls(reponse) for reponse in reponses)
+        self.dernieres = deque(maxlen=RETENUES)
         for reponse in reponses:
             mots = [DEBUT, DEBUT] + decouper(reponse) + [FIN]
             for avant, dernier, suite in zip(mots, mots[1:], mots[2:]):
@@ -47,3 +59,13 @@ class Ami:
             mots.append(self.piocher(mots[-2], mots[-1]))
         texte = " ".join(mots[2:-1])
         return texte[:1].upper() + texte[1:]
+
+    # Jette les brouillons qui récitent une réponse apprise, même un morceau, et ceux qui viennent d'être dits.
+    def repondre(self):
+        for _ in range(BROUILLONS):
+            brouillon = self.ecrire()
+            mots = mots_seuls(brouillon)
+            if mots not in self.apprises and mots not in self.dernieres:
+                break
+        self.dernieres.append(mots)
+        return brouillon
