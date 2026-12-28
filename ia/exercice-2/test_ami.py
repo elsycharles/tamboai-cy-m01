@@ -1,4 +1,5 @@
 import random
+import re
 import tempfile
 import unittest
 from collections import Counter
@@ -132,6 +133,32 @@ class TestProportions(unittest.TestCase):
             nombre = sum(sum(compte.values()) for compte in sortis.values())
         for sac, compte in sortis.items():
             self.verifier(ami, sac, compte)
+
+
+class TestDeuxMotsJamaisVus(unittest.TestCase):
+    # Vérifié sur les mots eux-mêmes, sans passer par les sacs : début et fin de réponse compris.
+    def paires(self, reponse):
+        mots = [DEBUT] + re.findall(r"\w+", reponse.lower()) + [FIN]
+        return set(zip(mots, mots[1:]))
+
+    def test_deux_mots_jamais_vus_a_la_suite_ne_se_suivent_jamais(self):
+        vues = set().union(*map(self.paires, lire_reponses()))
+        ami = Ami(lire_reponses())
+        for _ in range(3000):
+            reponse = ami.repondre()
+            self.assertLessEqual(self.paires(reponse), vues, reponse)
+
+
+class TestDixFois(unittest.TestCase):
+    # On demande dix fois « ça va ? » à 100 amis différents.
+    def test_les_dix_reponses_sont_differentes_et_jamais_recitees(self):
+        apprises = [mots_seuls(reponse) for reponse in lire_reponses()]
+        for _ in range(100):
+            ami = Ami(lire_reponses())
+            dites = [mots_seuls(ami.repondre()) for _ in range(10)]
+            self.assertEqual(len(set(dites)), 10)
+            for dite in dites:
+                self.assertFalse(any(dite in apprise for apprise in apprises), dite)
 
 
 if __name__ == "__main__":
