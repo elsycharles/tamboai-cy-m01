@@ -104,5 +104,35 @@ class TestReponses(unittest.TestCase):
             self.assertEqual(sum(ami.proportions(*sac).values()), 1)
 
 
+# Le sac garantit le compte : l'écart avec l'annonce reste plus petit qu'un sac, donc ce test ne dépend pas du hasard.
+class TestProportions(unittest.TestCase):
+    def verifier(self, ami, sac, sortis):
+        for suite, proportion in ami.proportions(*sac).items():
+            ecart = abs(sortis[suite] - proportion * sum(sortis.values()))
+            self.assertLess(ecart, ami.billes[sac].count(suite))
+
+    def test_dix_mille_tirages_dans_les_vingt_sacs_les_plus_varies(self):
+        ami = Ami(lire_reponses())
+        for sac in sorted(ami.billes, key=lambda sac: len(set(ami.billes[sac])), reverse=True)[:20]:
+            self.verifier(ami, sac, Counter(ami.piocher(*sac) for _ in range(10_000)))
+
+    # Les mots piochés pendant de vraies réponses suivent les mêmes proportions, brouillons jetés compris.
+    def test_dix_mille_tirages_pendant_les_reponses(self):
+        ami, sortis, nombre = Ami(lire_reponses()), {}, 0
+        piocher = ami.piocher
+
+        def noter(*sac):
+            suite = piocher(*sac)
+            sortis.setdefault(sac, Counter())[suite] += 1
+            return suite
+
+        ami.piocher = noter
+        while nombre < 10_000:
+            ami.repondre()
+            nombre = sum(sum(compte.values()) for compte in sortis.values())
+        for sac, compte in sortis.items():
+            self.verifier(ami, sac, compte)
+
+
 if __name__ == "__main__":
     unittest.main()
