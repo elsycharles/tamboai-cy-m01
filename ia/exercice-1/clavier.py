@@ -1,6 +1,7 @@
 # Exercice 1 : le clavier et son carnet. Chaque mot a sa page, avec un bâton pour chaque mot qui l'a suivi.
 import json
 import re
+import sys
 from fractions import Fraction
 from pathlib import Path
 
@@ -71,3 +72,27 @@ def ouvrir(fichier=CARNET):
     if not fichier.exists():
         enregistrer(carnet_neuf(lire_phrases()), fichier)
     return json.loads(fichier.read_text(encoding="utf-8"))
+
+
+# Exemple : python3 clavier.py proposer "Bonne"
+def main(arguments, fichier=CARNET):
+    try:
+        if len(arguments) == 2 and arguments[0] == "proposer":
+            for suite, frequence in proposer(ouvrir(fichier), arguments[1]):
+                print(f"{suite} : {float(100 * frequence):.1f} %".replace(".", ","))
+        elif len(arguments) == 2 and arguments[0] == "envoyer":
+            carnet = ouvrir(fichier)
+            apprendre(carnet, arguments[1])
+            enregistrer(carnet, fichier)
+            print("Message envoyé et appris.")
+        elif arguments == ["recommencer"]:
+            enregistrer(carnet_neuf(lire_phrases()), fichier)
+            print("Carnet neuf : les messages envoyés sont oubliés.")
+        else:
+            sys.exit("Usage : python3 clavier.py proposer TEXTE | envoyer MESSAGE | recommencer")
+    except json.JSONDecodeError:
+        sys.exit("Erreur : le carnet est abîmé. Pour repartir des phrases : python3 clavier.py recommencer")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

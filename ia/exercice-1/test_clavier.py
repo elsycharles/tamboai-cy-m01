@@ -1,4 +1,6 @@
+import contextlib
 import copy
+import io
 import random
 import tempfile
 import unittest
@@ -7,7 +9,7 @@ from fractions import Fraction
 from pathlib import Path
 from unittest import mock
 
-from clavier import DEBUT, TOUS, apprendre, carnet_neuf, decouper, enregistrer, frequences, lire_phrases, ouvrir
+from clavier import DEBUT, TOUS, apprendre, carnet_neuf, decouper, enregistrer, frequences, lire_phrases, main, ouvrir
 from clavier import proposer
 
 
@@ -181,6 +183,44 @@ class TestEnregistrement(unittest.TestCase):
             for _ in range(5):
                 ouvrir(self.fichier)
         self.assertEqual(lecture.call_count, 1)
+
+
+class TestLigneDeCommande(unittest.TestCase):
+    def setUp(self):
+        dossier = tempfile.TemporaryDirectory()
+        self.addCleanup(dossier.cleanup)
+        self.fichier = Path(dossier.name) / "carnet.json"
+
+    def lancer(self, *arguments):
+        sortie = io.StringIO()
+        with contextlib.redirect_stdout(sortie):
+            main(list(arguments), self.fichier)
+        return sortie.getvalue().strip()
+
+    def test_proposer_affiche_trois_mots_et_leur_frequence(self):
+        lignes = self.lancer("proposer", "").splitlines()
+        self.assertEqual(len(lignes), 3)
+        for ligne in lignes:
+            self.assertRegex(ligne, r"^\S+ : \d+,\d %$")
+
+    def test_un_message_envoye_change_les_propositions(self):
+        avant = self.lancer("proposer", "Bon")
+        self.lancer("envoyer", "Bon match ce soir")
+        self.assertNotEqual(self.lancer("proposer", "Bon"), avant)
+        self.lancer("recommencer")
+        self.assertEqual(self.lancer("proposer", "Bon"), avant)
+
+    def test_erreurs_sans_trace_python(self):
+        for arguments in ([], ["proposer"], ["autre", "Bon"], ["recommencer", "Bon"]):
+            with self.subTest(arguments=arguments):
+                self.assertRaises(SystemExit, main, arguments, self.fichier)
+
+    def test_un_carnet_abime_est_signale_puis_remplace(self):
+        self.fichier.write_text("{", encoding="utf-8")
+        with self.assertRaisesRegex(SystemExit, "le carnet est abîmé"):
+            self.lancer("proposer", "Bon")
+        self.lancer("recommencer")
+        self.assertTrue(self.lancer("proposer", "Bon"))
 
 
 if __name__ == "__main__":
