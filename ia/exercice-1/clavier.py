@@ -1,9 +1,11 @@
 # Exercice 1 : le clavier et son carnet. Chaque mot a sa page, avec un bâton pour chaque mot qui l'a suivi.
+import json
 import re
 from fractions import Fraction
 from pathlib import Path
 
 PHRASES = Path(__file__).with_name("phrases.txt")
+CARNET = Path(__file__).with_name("carnet.json")
 # Des lettres ou des chiffres ; une apostrophe ou un tiret peut relier deux parties, comme « j'arrive ».
 MOT = r"[^\W_]+(?:['-][^\W_]+)*"
 # Deux pages à part : les mots qui commencent une phrase, et tous les mots ensemble.
@@ -58,3 +60,14 @@ def carnet_neuf(messages):
     for message in messages:
         apprendre(carnet, message)
     return carnet
+
+
+def enregistrer(carnet, fichier=CARNET):
+    fichier.write_text(json.dumps(carnet, ensure_ascii=False, indent=1), encoding="utf-8")
+
+
+# Rouvre le carnet enregistré ; les phrases de départ sont lues une seule fois, au tout premier lancement.
+def ouvrir(fichier=CARNET):
+    if not fichier.exists():
+        enregistrer(carnet_neuf(lire_phrases()), fichier)
+    return json.loads(fichier.read_text(encoding="utf-8"))

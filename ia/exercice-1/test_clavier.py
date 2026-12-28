@@ -5,8 +5,10 @@ import unittest
 from collections import Counter
 from fractions import Fraction
 from pathlib import Path
+from unittest import mock
 
-from clavier import DEBUT, TOUS, apprendre, carnet_neuf, decouper, frequences, lire_phrases, proposer
+from clavier import DEBUT, TOUS, apprendre, carnet_neuf, decouper, enregistrer, frequences, lire_phrases, ouvrir
+from clavier import proposer
 
 
 class TestDecouper(unittest.TestCase):
@@ -158,6 +160,27 @@ class TestSansToutRelire(unittest.TestCase):
                 recomptage.update(zip(mots, mots[1:]))
         batons = {(page, mot): nombre for page in carnet for mot, nombre in carnet[page].items()}
         self.assertEqual({paire: n for paire, n in batons.items() if paire[0] not in (DEBUT, TOUS)}, recomptage)
+
+
+class TestEnregistrement(unittest.TestCase):
+    def setUp(self):
+        dossier = tempfile.TemporaryDirectory()
+        self.addCleanup(dossier.cleanup)
+        self.fichier = Path(dossier.name) / "carnet.json"
+
+    def test_le_carnet_rouvert_fait_les_memes_propositions(self):
+        carnet = ouvrir(self.fichier)
+        apprendre(carnet, "Bon match ce soir")
+        enregistrer(carnet, self.fichier)
+        rouvert = ouvrir(self.fichier)
+        for mot in carnet:
+            self.assertEqual(proposer(rouvert, mot), proposer(carnet, mot))
+
+    def test_les_phrases_de_depart_sont_lues_une_seule_fois(self):
+        with mock.patch("clavier.lire_phrases", return_value=["Bonne nuit"]) as lecture:
+            for _ in range(5):
+                ouvrir(self.fichier)
+        self.assertEqual(lecture.call_count, 1)
 
 
 if __name__ == "__main__":
