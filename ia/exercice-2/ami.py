@@ -39,3 +39,11 @@ class Ami:
             sac.extend(self.billes[avant, dernier])
             self.hasard.shuffle(sac)
         return sac.pop()
+
+    # Écrit un brouillon mot après mot, jusqu'à piocher la fin.
+    def ecrire(self):
+        mots = [DEBUT, DEBUT]
+        while mots[-1] != FIN:
+            mots.append(self.piocher(mots[-2], mots[-1]))
+        texte = " ".join(mots[2:-1])
+        return texte[:1].upper() + texte[1:]

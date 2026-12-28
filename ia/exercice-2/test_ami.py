@@ -1,3 +1,4 @@
+import random
 import unittest
 from collections import Counter
 from fractions import Fraction
@@ -39,6 +40,22 @@ class TestPiocher(unittest.TestCase):
             self.assertEqual(Counter(tirages), {"bien": 3, "mieux": 2, "super": 1})
             ordres.add(tuple(tirages))
         self.assertGreater(len(ordres), 30)
+
+
+class TestEcrire(unittest.TestCase):
+    def test_une_seule_reponse_apprise(self):
+        self.assertEqual(Ami(["Oui, ça va bien, merci"]).ecrire(), "Oui, ça va bien, merci")
+
+    def test_un_brouillon_peut_croiser_deux_reponses(self):
+        ami = Ami(DEUX_REPONSES, random.Random(1))
+        nouvelles = {"Moi ça va bien, merci", "Oui, ça va tranquille, et toi ?"}
+        self.assertEqual({ami.ecrire() for _ in range(100)}, nouvelles | set(DEUX_REPONSES))
+
+    # Après « très très », le sac a 2 billes « très » et 1 « bien » : « bien » sort au plus tard après 4 « très ».
+    def test_une_reponse_finit_toujours(self):
+        ami = Ami(["Très très très très bien"])
+        for _ in range(1000):
+            self.assertLessEqual(len(ami.ecrire().split()), 7)
 
 
 if __name__ == "__main__":
