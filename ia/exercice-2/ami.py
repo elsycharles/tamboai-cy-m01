@@ -3,7 +3,9 @@ import random
 import re
 from collections import Counter, deque
 from fractions import Fraction
+from pathlib import Path
 
+REPONSES = Path(__file__).with_name("reponses.txt")
 DEBUT, FIN = "<début>", "<fin>"
 # L'ami ne redit aucune de ses 10 dernières réponses.
 RETENUES = 10
@@ -25,6 +27,12 @@ def decouper(reponse):
 # Garde seulement les mots, entre deux espaces, pour comparer des réponses sans la ponctuation ni les émojis.
 def mots_seuls(reponse):
     return " " + " ".join(re.findall(r"\w+", reponse.lower())) + " "
+
+
+# Lit les réponses de départ, une par ligne, sans les lignes vides ni celles qui commencent par #.
+def lire_reponses(fichier=REPONSES):
+    lignes = [ligne.strip() for ligne in fichier.read_text(encoding="utf-8").splitlines()]
+    return [ligne for ligne in lignes if ligne and not ligne.startswith("#")]
 
 
 class Ami:

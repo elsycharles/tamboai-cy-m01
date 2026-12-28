@@ -1,9 +1,11 @@
 import random
+import tempfile
 import unittest
 from collections import Counter
 from fractions import Fraction
+from pathlib import Path
 
-from ami import DEBUT, FIN, Ami, decouper, mots_seuls
+from ami import DEBUT, FIN, Ami, decouper, lire_reponses, mots_seuls
 
 # L'exemple du README : les deux réponses se croisent sur « ça va ».
 DEUX_REPONSES = ["Oui, ça va bien, merci", "Moi ça va tranquille, et toi ?"]
@@ -78,6 +80,28 @@ class TestRepondre(unittest.TestCase):
     def test_avec_une_seule_reponse_apprise_il_se_repete(self):
         ami = Ami(["Ça va bien"])
         self.assertEqual([ami.repondre() for _ in range(3)], ["Ça va bien"] * 3)
+
+
+class TestReponses(unittest.TestCase):
+    def test_au_moins_200_reponses_differentes(self):
+        self.assertGreaterEqual(len({mots_seuls(reponse) for reponse in lire_reponses()}), 200)
+
+    # Le dépôt est public : aucune adresse e-mail et aucun numéro de téléphone dans les réponses.
+    def test_aucune_donnee_privee(self):
+        for reponse in lire_reponses():
+            with self.subTest(reponse=reponse):
+                self.assertNotRegex(reponse, r"@|\d([ .-]?\d){7}")
+
+    def test_les_commentaires_et_les_lignes_vides_ne_comptent_pas(self):
+        with tempfile.TemporaryDirectory() as dossier:
+            fichier = Path(dossier) / "reponses.txt"
+            fichier.write_text("# Exemple\n\n  Ça va bien  \n", encoding="utf-8")
+            self.assertEqual(lire_reponses(fichier), ["Ça va bien"])
+
+    def test_les_proportions_annoncees_font_100_pour_cent(self):
+        ami = Ami(lire_reponses())
+        for sac in ami.billes:
+            self.assertEqual(sum(ami.proportions(*sac).values()), 1)
 
 
 if __name__ == "__main__":
