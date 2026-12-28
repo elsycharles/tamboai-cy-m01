@@ -1,6 +1,7 @@
 # Exercice 2 : l'ami et ses sacs de billes. Il choisit chaque mot d'après les deux mots d'avant.
 import random
 import re
+import sys
 from collections import Counter, deque
 from fractions import Fraction
 from pathlib import Path
@@ -11,6 +12,8 @@ DEBUT, FIN = "<début>", "<fin>"
 RETENUES = 10
 # S'il a appris trop peu de réponses pour en inventer, il finit par envoyer le dernier de ses 1 000 brouillons.
 BROUILLONS = 1000
+QUESTIONS = 10
+TIRAGES = 10_000
 
 
 # Coupe une réponse en mots ; un signe ou un émoji reste collé au mot d'avant, comme « toi ? ».
@@ -77,3 +80,29 @@ class Ami:
                 break
         self.dernieres.append(mots)
         return brouillon
+
+
+# Écrit une proportion en pourcentage, comme 12,5 %.
+def pourcentage(proportion):
+    return f"{float(100 * proportion):.1f} %".replace(".", ",")
+
+
+# Exemple : python3 ami.py repondre
+def main(arguments):
+    ami = Ami(lire_reponses())
+    if arguments == ["repondre"]:
+        for _ in range(QUESTIONS):
+            print(f"Ça va ? – {ami.repondre()}")
+    elif len(arguments) == 2 and arguments[0] == "tirages":
+        avant, dernier = ([DEBUT, DEBUT] + decouper(arguments[1]))[-2:]
+        if (avant, dernier) not in ami.billes:
+            sys.exit(f"Erreur : aucune réponse apprise ne continue après « {arguments[1]} »")
+        sortis = Counter(ami.piocher(avant, dernier) for _ in range(TIRAGES))
+        for suite, proportion in sorted(ami.proportions(avant, dernier).items(), key=lambda s: s[1], reverse=True):
+            print(f"« {suite} » : annoncé {pourcentage(proportion)}, sorti {pourcentage(sortis[suite] / TIRAGES)}")
+    else:
+        sys.exit("Usage : python3 ami.py repondre | tirages DEBUT_DE_REPONSE")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

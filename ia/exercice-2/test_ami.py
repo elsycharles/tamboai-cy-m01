@@ -1,3 +1,5 @@
+import contextlib
+import io
 import random
 import re
 import tempfile
@@ -6,7 +8,7 @@ from collections import Counter
 from fractions import Fraction
 from pathlib import Path
 
-from ami import DEBUT, FIN, Ami, decouper, lire_reponses, mots_seuls
+from ami import DEBUT, FIN, Ami, decouper, lire_reponses, main, mots_seuls
 
 # L'exemple du README : les deux réponses se croisent sur « ça va ».
 DEUX_REPONSES = ["Oui, ça va bien, merci", "Moi ça va tranquille, et toi ?"]
@@ -159,6 +161,29 @@ class TestDixFois(unittest.TestCase):
             self.assertEqual(len(set(dites)), 10)
             for dite in dites:
                 self.assertFalse(any(dite in apprise for apprise in apprises), dite)
+
+
+class TestLigneDeCommande(unittest.TestCase):
+    def lancer(self, *arguments):
+        sortie = io.StringIO()
+        with contextlib.redirect_stdout(sortie):
+            main(list(arguments))
+        return sortie.getvalue().strip().splitlines()
+
+    def test_repondre_dix_fois(self):
+        lignes = self.lancer("repondre")
+        self.assertEqual(len(set(lignes)), 10)
+        for ligne in lignes:
+            self.assertRegex(ligne, r"^Ça va \? – .")
+
+    def test_tirages_du_premier_mot(self):
+        for ligne in self.lancer("tirages", ""):
+            self.assertRegex(ligne, r"^« .+ » : annoncé \d+,\d %, sorti \d+,\d %$")
+
+    def test_erreurs_sans_trace_python(self):
+        for arguments in ([], ["autre"], ["tirages"], ["tirages", "xyz"], ["repondre", "10"]):
+            with self.subTest(arguments=arguments):
+                self.assertRaises(SystemExit, main, arguments)
 
 
 if __name__ == "__main__":
