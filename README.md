@@ -35,6 +35,7 @@ Ces programmes apprennent en comptant les mots, sans réseau de neurones ni mod�
 | Tâche | Programme | Ce qu'il fait |
 |---|---|---|
 | F1-22 | [Exercice 1 : le clavier et son carnet](ia/exercice-1/README.md) | propose trois mots, et apprend à chaque message envoyé |
+| F1-23 | [Exercice 2 : l'ami et ses sacs de billes](ia/exercice-2/README.md) | répond à « ça va ? » avec ses propres phrases, sans réciter |
 
 ## Lancer les tests
 
